@@ -154,6 +154,17 @@
   .flow{max-width:720px;margin:auto;padding:28px 16px 80px}
   .flow h1{font-size:clamp(26px,4vw,34px);font-weight:400;color:var(--azul);margin-bottom:6px}
   .flow .sub{margin-bottom:22px}
+  #agenda{scroll-margin-top:72px}
+  .form-card{background:#fff;border:1px solid var(--linea);border-radius:6px;padding:24px}
+  .form-card .flow{max-width:none;padding:0}
+  .form-card .q{background:var(--fondo)}
+  .form-card .actions{background:#fff}
+  .fh{font-size:24px;font-weight:400;color:var(--azul);margin-bottom:4px}
+  .fsteps{list-style:none;margin:0 0 20px;padding:0;display:flex;gap:6px;flex-wrap:wrap}
+  .fsteps li{font-size:13px;font-weight:700;color:var(--gris);background:var(--fondo);border-radius:999px;padding:5px 12px}
+  .fsteps li.on{background:var(--azul);color:#fff}
+  .fsteps li.done{color:var(--verde)}
+  .fsteps li.done::after{content:' ✓'}
   .q{background:#fff;border:1px solid var(--linea);border-radius:6px;padding:18px;margin-bottom:14px}
   .q > b{display:block;color:var(--azul-osc);margin-bottom:10px}
   .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -336,6 +347,59 @@
     <p class="ia-note"><b>¿Y la IA?</b> Un asistente te orienta sobre cómo funciona el servicio. Nunca reemplaza la escucha ni da diagnósticos: la conversación siempre es con una persona.</p>
   </div>
 
+  <!-- Formulario visible: Agenda tu escucha -->
+  <div class="sec" id="agenda" style="padding-top:0">
+    <h2>Agenda tu escucha</h2>
+    <p class="sub">Toma un minuto: tres preguntas, eliges a tu par y tu horario.</p>
+    <div class="form-card">
+      <ol class="fsteps" id="fsteps"><li data-f="f-preguntas">1 · Tus respuestas</li><li data-f="f-pares">2 · Tu par</li><li data-f="f-horario">3 · Tu horario</li></ol>
+  <!-- 2a · Tres preguntas -->
+  <div class="flow" id="f-preguntas">
+    <h3 class="fh">Tres preguntas</h3>
+    <p class="sub">Para entender qué te pesa y con quién te gustaría hablar. No hay respuestas incorrectas. <button class="link demo-fill" onclick="demoFill()">Usar respuestas de ejemplo (demo)</button></p>
+    <div class="q"><b>1 · ¿Qué es lo que más te está pesando?</b><div class="chips" data-q="temas" data-multi></div></div>
+    <div class="q"><b>2 · ¿Cuánto te está afectando en tu día a día?</b><div class="chips" data-q="nivel"></div></div>
+    <div class="q" id="q-seguridad" hidden><b>Te hago una pregunta directa, porque es importante: ¿en estos días has pensado en hacerte daño o en no seguir viviendo?</b><div class="chips" data-q="seguridad"></div></div>
+    <div class="q"><b>3 · ¿Qué te ayudaría más ahora?</b><div class="chips" data-q="ayuda"></div></div>
+    <div class="q"><label class="switch"><input type="checkbox" id="anon" checked><span><b style="color:var(--azul-osc)">No mostrar mi nombre</b><small>Tu par solo verá un alias.</small></span></label></div>
+    <div class="actions">
+      <span></span>
+      <button class="btn" id="to-pares" disabled onclick="toPares()">Ver pares →</button>
+    </div>
+  </div>
+
+  <!-- 2b · Elige a tu par -->
+  <div class="flow" id="f-pares" hidden>
+    <h3 class="fh">Elige a tu par</h3>
+    <p class="sub">Puedes hablar con alguien que entienda tu carrera, o con alguien de otra facultad si quieres más privacidad.</p>
+    <div class="q"><label class="l" for="fac" style="margin-top:0">¿De qué facultad eres?</label>
+      <select id="fac"><option value="FIA">Ingeniería y Arquitectura</option><option value="FCSH">Ciencias Sociales y Humanidades</option><option value="FCEE">Ciencias Económicas y Empresariales</option><option value="nd">Otra / prefiero no decir</option></select>
+      <span class="todo rev">completar con la lista oficial de facultades</span>
+    </div>
+    <div class="lanes" id="lanes"></div>
+    <button class="link" id="more-peers" onclick="showAllPeers()">Ver todos los pares</button>
+    <div class="peers" id="all-peers" hidden style="margin-top:10px"></div>
+    <div class="actions"><button class="link" onclick="show('f-preguntas')">← Volver</button><button class="btn" id="to-horario" disabled onclick="toHorario()">Elegir horario →</button></div>
+  </div>
+
+  <!-- 2c · Horario y confirmación -->
+  <div class="flow" id="f-horario" hidden>
+    <h3 class="fh">Tu horario</h3>
+    <p class="sub" id="h-sub">20 a 30 minutos, cuando te quede bien.</p>
+    <div class="q"><b>¿Cómo prefieres hablar?</b><div class="chips" data-q="modalidad"></div></div>
+    <div class="q"><b>¿Qué día?</b><div class="days" id="days"></div><div class="slots" id="slots"></div>
+      <p class="rev" style="font-size:13px;color:var(--gris);margin:10px 0 0">Presencial: <span class="todo">lugar por confirmar</span></p></div>
+    <div class="q">
+      <label class="l" for="alias" style="margin-top:0">Alias <small style="font-weight:400;color:var(--gris)">(opcional)</small></label><input type="text" id="alias" placeholder="Ej. Luna">
+      <label class="l" for="contacto">¿Dónde te confirmamos? <small style="font-weight:400;color:var(--gris)">Correo o WhatsApp, solo para coordinar</small></label><input type="text" id="contacto">
+      <label class="switch" style="margin-top:14px"><input type="checkbox" id="consent"><span>Entiendo que es una conversación de apoyo entre pares, no una consulta psicológica, y que si mi vida está en riesgo se buscará atención profesional.</span></label>
+    </div>
+    <div class="actions"><button class="link" onclick="show('f-pares')">← Volver</button><button class="btn" id="confirm" disabled onclick="confirmar()">Agendar mi escucha</button></div>
+  </div>
+
+    </div>
+  </div>
+
   <!-- 3. Elige a tu par -->
   <div class="sec" id="pares" style="padding-top:0">
     <h2>Elige a tu par</h2>
@@ -381,7 +445,7 @@
   </div></footer>
 </section>
 
-<div class="go-cta" id="go-cta" hidden><span>Lo que te pesa, háblalo conmigo.</span><button class="btn" onclick="startFlow('barra fija')">Hablar con un par →</button></div>
+<div class="go-cta" id="go-cta" hidden><span>Lo que te pesa, háblalo conmigo.</span><button class="btn" onclick="startFlow('barra fija')">Agendar mi escucha ↓</button></div>
 
 <!-- ============ PASOS 2 A 4 · RECORRIDO ============ -->
 <section class="view" id="v-flow">
@@ -390,50 +454,6 @@
     <span class="lines"><span><b>131</b> hablar ahora</span><span><b>132</b> emergencia</span></span>
   </div></div>
   <ol class="prog" aria-label="Pasos de la demo"></ol>
-
-  <!-- 2a · Tres preguntas -->
-  <div class="flow" id="f-preguntas">
-    <h1>Tres preguntas</h1>
-    <p class="sub">Para entender qué te pesa y con quién te gustaría hablar. No hay respuestas incorrectas.</p>
-    <div class="q"><b>1 · ¿Qué es lo que más te está pesando?</b><div class="chips" data-q="temas" data-multi></div></div>
-    <div class="q"><b>2 · ¿Cuánto te está afectando en tu día a día?</b><div class="chips" data-q="nivel"></div></div>
-    <div class="q" id="q-seguridad" hidden><b>Te hago una pregunta directa, porque es importante: ¿en estos días has pensado en hacerte daño o en no seguir viviendo?</b><div class="chips" data-q="seguridad"></div></div>
-    <div class="q"><b>3 · ¿Qué te ayudaría más ahora?</b><div class="chips" data-q="ayuda"></div></div>
-    <div class="q"><label class="switch"><input type="checkbox" id="anon" checked><span><b style="color:var(--azul-osc)">No mostrar mi nombre</b><small>Tu par solo verá un alias.</small></span></label></div>
-    <div class="actions">
-      <button class="link demo-fill" onclick="demoFill()">Usar respuestas de ejemplo (demo)</button>
-      <button class="btn" id="to-pares" disabled onclick="toPares()">Ver pares →</button>
-    </div>
-  </div>
-
-  <!-- 2b · Elige a tu par -->
-  <div class="flow" id="f-pares" hidden>
-    <h1>Elige a tu par</h1>
-    <p class="sub">Puedes hablar con alguien que entienda tu carrera, o con alguien de otra facultad si quieres más privacidad.</p>
-    <div class="q"><label class="l" for="fac" style="margin-top:0">¿De qué facultad eres?</label>
-      <select id="fac"><option value="FIA">Ingeniería y Arquitectura</option><option value="FCSH">Ciencias Sociales y Humanidades</option><option value="FCEE">Ciencias Económicas y Empresariales</option><option value="nd">Otra / prefiero no decir</option></select>
-      <span class="todo rev">completar con la lista oficial de facultades</span>
-    </div>
-    <div class="lanes" id="lanes"></div>
-    <button class="link" id="more-peers" onclick="showAllPeers()">Ver todos los pares</button>
-    <div class="peers" id="all-peers" hidden style="margin-top:10px"></div>
-    <div class="actions"><button class="link" onclick="show('f-preguntas')">← Volver</button><button class="btn" id="to-horario" disabled onclick="toHorario()">Elegir horario →</button></div>
-  </div>
-
-  <!-- 2c · Horario y confirmación -->
-  <div class="flow" id="f-horario" hidden>
-    <h1>Tu horario</h1>
-    <p class="sub" id="h-sub">20 a 30 minutos, cuando te quede bien.</p>
-    <div class="q"><b>¿Cómo prefieres hablar?</b><div class="chips" data-q="modalidad"></div></div>
-    <div class="q"><b>¿Qué día?</b><div class="days" id="days"></div><div class="slots" id="slots"></div>
-      <p class="rev" style="font-size:13px;color:var(--gris);margin:10px 0 0">Presencial: <span class="todo">lugar por confirmar</span></p></div>
-    <div class="q">
-      <label class="l" for="alias" style="margin-top:0">Alias <small style="font-weight:400;color:var(--gris)">(opcional)</small></label><input type="text" id="alias" placeholder="Ej. Luna">
-      <label class="l" for="contacto">¿Dónde te confirmamos? <small style="font-weight:400;color:var(--gris)">Correo o WhatsApp, solo para coordinar</small></label><input type="text" id="contacto">
-      <label class="switch" style="margin-top:14px"><input type="checkbox" id="consent"><span>Entiendo que es una conversación de apoyo entre pares, no una consulta psicológica, y que si mi vida está en riesgo se buscará atención profesional.</span></label>
-    </div>
-    <div class="actions"><button class="link" onclick="show('f-pares')">← Volver</button><button class="btn" id="confirm" disabled onclick="confirmar()">Agendar mi escucha</button></div>
-  </div>
 
   <!-- 3 · Conversa con tu par -->
   <div class="flow" id="f-cita" hidden>
@@ -522,13 +542,21 @@
   // ---------- Navegación y progreso (mismos 4 pasos que las diapositivas) ----------
   const STEPS=['Necesita ayuda','Solicita escucha','Conversa con un par','Derivación segura'];
   function setProg(n){$$('.prog').forEach(ol=>{ol.innerHTML=STEPS.map((s,i)=>`<li class="${i===n?'on':i<n?'done':''}"${i===n?' aria-current="step"':''}><b>${i+1}</b>${s}</li>`).join('')})}
-  function go(id){$$('.view').forEach(v=>v.classList.toggle('on',v.id===id));scrollTo(0,0);if(id==='v-landing'){heroVisible=true;setProg(0)}if(id==='v-home')setSlide(0);syncCta()}
+  function go(id){$$('.view').forEach(v=>v.classList.toggle('on',v.id===id));scrollTo(0,0);if(id==='v-landing'){heroVisible=true;formVisible=false;setProg(0);if(!S.started)resetInline()}if(id==='v-home')setSlide(0);syncCta()}
   // El botón de agendar acompaña toda la landing: aparece apenas el de la portada sale de la pantalla
   let heroVisible=true;
-  function syncCta(){$('#go-cta').hidden=!($('#v-landing').classList.contains('on')&&!heroVisible)}
+  let formVisible=false;
+  function syncCta(){$('#go-cta').hidden=!($('#v-landing').classList.contains('on')&&!heroVisible&&!formVisible)}
+  new IntersectionObserver(([e])=>{formVisible=e.isIntersecting;syncCta()},{rootMargin:'-25% 0px -25% 0px'}).observe(document.getElementById('agenda'));
   new IntersectionObserver(([e])=>{heroVisible=e.isIntersecting;syncCta()}).observe(document.getElementById('hero-cta'));
   const FLOWSTEP={'f-preguntas':1,'f-pares':1,'f-horario':1,'f-cita':2,'f-seguimiento':3,'f-riesgo':3};
-  function show(id){go('v-flow');$$('#v-flow .flow').forEach(f=>f.hidden=f.id!==id);setProg(FLOWSTEP[id]);scrollTo(0,0)}
+  const INLINE=['f-preguntas','f-pares','f-horario'];
+  function show(id){
+    if(INLINE.includes(id)){
+      if(!$('#v-landing').classList.contains('on')){$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-landing'))}
+      INLINE.forEach((f,i)=>{$('#'+f).hidden=f!==id;const li=$(`#fsteps [data-f="${f}"]`);li.classList.toggle('on',f===id);li.classList.toggle('done',i<INLINE.indexOf(id))});
+      setProg(1);$('#agenda').scrollIntoView({behavior:'smooth',block:'start'});syncCta();return}
+    go('v-flow');$$('#v-flow .flow').forEach(f=>f.hidden=f.id!==id);setProg(FLOWSTEP[id]);scrollTo(0,0)}
 
   // ---------- Carrusel fijo: UCA Contigo es el banner principal ----------
   const slides=$$('.slide');let cur=0;
@@ -589,7 +617,10 @@
     if(k==='derivar'&&S.derivar==='Sí, conéctenme'&&!S.derivado){S.derivado=true;track('derivacion');$('#der-ok').hidden=false}
   }
 
-  function startFlow(from){Object.assign(S,{temas:[],nivel:null,seguridad:null,ayuda:null,peer:S.prePeer||null,day:null,time:null,modalidad:'v',util:null,escuchado:null,volveria:null,derivar:null,started:false,derivado:false,from});
+  function startFlow(from){
+    // Si ya empezó, solo lo llevamos de vuelta al formulario sin borrar sus respuestas
+    if(S.started&&!S.prePeer){$('#agenda').scrollIntoView({behavior:'smooth',block:'start'});return}
+    Object.assign(S,{temas:[],nivel:null,seguridad:null,ayuda:null,peer:S.prePeer||null,day:null,time:null,modalidad:'v',util:null,escuchado:null,volveria:null,derivar:null,started:false,derivado:false,from});
     S.prePeer=null;$('#anon').checked=true;$('#alias').value='';$('#contacto').value='';$('#consent').checked=false;$('#der-ok').hidden=true;
     renderChips();onAnswer('-');show('f-preguntas')}
   function demoFill(){Object.assign(S,{temas:['Presión en casa','Sentirme solo/a'],nivel:'Bastante: me cuesta dormir o concentrarme',ayuda:'Ordenar mis ideas'});$('#fac').value='FIA';renderChips();onAnswer('demo')}
@@ -638,7 +669,7 @@
     $('#ticket').innerHTML=`<div class="top"><div class="av" style="background:${p.color}">${p.n[0]}</div><div><b style="color:var(--azul-osc);font-size:18px">${p.n}</b><br><span style="color:var(--gris);font-size:14px">${p.anio} año · ${p.carrera}</span></div></div>
       <div class="seal">✓ Capacitado y supervisado por una psicóloga de la UCA</div>
       <dl><dt>Cuándo</dt><dd>${dlong(DAYS[S.day])}, ${S.time}</dd><dt>Duración</dt><dd>20 a 30 minutos</dd><dt>Cómo</dt><dd>${S.modalidad==='v'?'Virtual':'Presencial'}</dd><dt>A nombre de</dt><dd>${anon?esc(alias||'Anónimo'):esc(alias||'Tu nombre')}</dd></dl>`;
-    show('f-cita')}
+    S.started=false;show('f-cita')}
 
   // ---------- 3 → 4 ----------
   function toSeguimiento(){track('escucha');renderChips();show('f-seguimiento')}
@@ -667,7 +698,8 @@
   // ---------- Quiero ser par ----------
   $('#f-join').onsubmit=e=>{e.preventDefault();if(!e.target.checkValidity()){e.target.reportValidity();return}track('quierePar');e.target.reset();$('#j-ok').hidden=false};
 
-  setProg(0);renderChips();
+  function resetInline(){INLINE.forEach((f,i)=>{$('#'+f).hidden=i>0;const li=$(`#fsteps [data-f="${f}"]`);li.classList.toggle('on',i===0);li.classList.remove('done')})}
+  setProg(0);renderChips();resetInline();
 </script>
 </body>
 </html>
