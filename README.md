@@ -6,16 +6,16 @@ Prototipo de *UCA Contigo*, el espacio de escucha entre pares, y de su experimen
 
 ## Archivos
 
-- `prototipo.html` — flujo navegable de la demo del pitch:
-  1. Portada simulada con el banner → landing del programa.
-  2. **Globito de chat** fijo abajo a la izquierda en todas las pantallas: abre el asistente como panel flotante (pantalla completa en celular) y retoma la conversación si se cierra a mitad.
-  3. **Asistente con IA** (simulado con reglas fijas, sin modelo real): tres preguntas sin pedir nombre, asignación de un par de otra facultad disponible en el horario del estudiante, elección virtual o presencial.
-  3. **Señales de riesgo**: una pregunta directa si el estudiante dice que le afecta "mucho", y detección de frases de riesgo en texto libre. Muestra la línea 131 y la opción de derivación a la clínica.
-  4. Alternativa "Prefiero elegir yo": calendario para elegir par, día y hora.
-  5. Confirmación y encuesta posterior a la conversación.
-
-  Incluye un panel "Métricas de la sesión" con el embudo del experimento, las señales de riesgo y cómo agendan los estudiantes.
-- `google-forms.md` — especificación de la encuesta posterior y de cómo se calcula cada métrica.
+- `prototipo.html` — **versión 2**, enfocada en la demo del pitch. Un solo recorrido con los mismos 4 pasos que las diapositivas:
+  1. **Necesita ayuda:** banner fijo de UCA Contigo en la portada → landing con 5 secciones (portada "¿Algo te pesa?", Cómo funciona, Elige a tu par, Privacidad y seguridad, Preguntas frecuentes).
+  2. **Solicita escucha:** tres preguntas (sin nombre si no quiere) → dos pares sugeridos, uno de su facultad y uno de otra → horario de 20 a 30 min.
+  3. **Conversa con un par:** confirmación con el par, supervisado por una psicóloga de la UCA.
+  4. **Derivación segura:** encuesta de calidad, conexión con los profesionales de la UCA con consentimiento y líneas 131 y 132 del Ministerio de Salud.
+  - El globito abre un **asistente que solo orienta** sobre cómo funciona el servicio y detecta frases de riesgo.
+  - **Modo demo** (por defecto) y **modo revisión** (botón abajo a la derecha): el modo revisión muestra las métricas del piloto (solicitudes, escuchas completadas, calidad, derivaciones) y los datos pendientes de confirmar.
+  - "Usar respuestas de ejemplo" llena el paso 2 para hacer la demo en vivo sin escribir.
+- `v1/prototipo.html` — versión anterior, como referencia.
+- `google-forms.md` — especificación de la encuesta posterior (de la primera versión).
 
 Para verlo, abre `prototipo.html` en el navegador.
 

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UCA Contigo · Prototipo</title>
+<title>UCA Contigo · Prototipo v2</title>
 <style>
   :root{
     /* Manual de Imagen Visual UCA: azul Pantone 541 (CMYK 100/57/0/38, aproximado en pantalla), negro 100 % y blanco */
-    --azul:#00457C; --azul-2:#2D3A8C; --azul-osc:#002B55; --azul-claro:#B8C3DD; --azul-medio:#6C8CBB;
-    --amarillo:#f2b705; --tinta:#231F20; --gris:#58595B; --regla:#A7A9AC;
-    --linea:#DCE1EA; --fondo:#F4F6FA; --blanco:#fff; --par:var(--azul); --par-osc:var(--azul-osc); --par-claro:#E8EDF6; --rojo:#b3261e;
+    --azul:#00457C; --azul-2:#2D3A8C; --azul-osc:#002B55; --azul-claro:#B8C3DD; --azul-medio:#6C8CBB; --azul-tenue:#E8EDF6;
+    --tinta:#231F20; --gris:#58595B; --regla:#A7A9AC; --linea:#DCE1EA; --fondo:#F4F6FA; --blanco:#fff;
+    --verde:#2E7D5B; --verde-tenue:#E5F2EC; --urg:#8A4B00; --urg-tenue:#FFF4E5; --rojo:#b3261e;
     --rombos:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cg fill='%233D4FB0'%3E%3Crect x='14' y='14' width='20' height='20' transform='rotate(45 24 24)' fill-opacity='.55'/%3E%3Crect x='62' y='14' width='20' height='20' transform='rotate(45 72 24)' fill-opacity='.3'/%3E%3Crect x='14' y='62' width='20' height='20' transform='rotate(45 24 72)' fill-opacity='.25'/%3E%3Crect x='62' y='62' width='20' height='20' transform='rotate(45 72 72)' fill-opacity='.6'/%3E%3Crect x='38' y='38' width='20' height='20' transform='rotate(45 48 48)' fill-opacity='.4'/%3E%3C/g%3E%3C/svg%3E");
   }
   *{box-sizing:border-box}
@@ -18,312 +18,220 @@
   body{margin:0;font-family:Tahoma,Verdana,"Segoe UI",sans-serif;color:var(--tinta);background:var(--fondo);line-height:1.5}
   a{color:inherit}
   button{font:inherit;cursor:pointer}
-  h1,h2,h3{line-height:1.15}
-  .proto-tag{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:50;background:#111;color:#fff;font-size:11px;padding:5px 10px;border-radius:4px;opacity:.8;white-space:nowrap;pointer-events:none}
-  .todo{background:#fdecea;color:var(--rojo);border-radius:4px;padding:0 4px;font-size:.9em}
+  h1,h2,h3{line-height:1.15;margin:0}
+  .wrap{max-width:1040px;margin:auto;padding:0 16px}
+  .view{display:none}.view.on{display:block}
 
-  /* ---------- Portada simulada ---------- */
-  .topbar{background:var(--azul);color:#cfd8ea;font-size:12px}
-  .topbar .wrap{display:flex;gap:18px;flex-wrap:wrap;padding:6px 16px;max-width:1180px;margin:auto}
-  header.main{background:#fff;border-bottom:1px solid var(--linea)}
-  header.main .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;max-width:1180px;margin:auto}
-  .brand{display:flex;align-items:center;gap:12px}
+  /* Solo visible en modo revisión */
+  body:not(.review) .rev{display:none!important}
+  .todo{background:#fdecea;color:var(--rojo);border-radius:4px;padding:0 4px;font-size:.85em}
+
+  /* ---------- Logotipo (espacio para el logo oficial + nombre en Times New Roman) ---------- */
   .logo-slot{width:38px;height:52px;border:1.5px dashed var(--azul);color:var(--azul);display:grid;place-items:center;text-align:center;font-size:9px;line-height:1.1;flex:none}
   .logo-slot.sm{width:26px;height:36px;font-size:7px}
   .uname{font-family:"Times New Roman",Times,serif;font-size:20px;line-height:1.15;color:var(--azul)}
-  .unit{display:flex;align-items:center;gap:10px;font-family:"Times New Roman",Times,serif;font-size:20px;color:var(--azul)}
-  nav.menu{display:flex;gap:20px;font-size:14px;font-weight:600;color:var(--azul);flex-wrap:wrap}
-  nav.menu span{white-space:nowrap}
+  .unit{display:flex;align-items:center;gap:10px;font-family:"Times New Roman",Times,serif;font-size:20px;color:var(--azul);background:none;border:0;padding:0}
 
+  /* ---------- Portada UCA simulada ---------- */
+  .topbar{background:var(--azul);color:#cfd8ea;font-size:12px}
+  .topbar .in{display:flex;gap:18px;flex-wrap:wrap;padding:6px 16px;max-width:1180px;margin:auto}
+  header.main{background:#fff;border-bottom:1px solid var(--linea)}
+  header.main .in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;max-width:1180px;margin:auto}
+  .brand{display:flex;align-items:center;gap:12px}
+  nav.menu{display:flex;gap:20px;font-size:14px;font-weight:700;color:var(--azul);flex-wrap:wrap}
   .carousel{position:relative;max-width:1180px;margin:20px auto;padding:0 16px}
-  .slides{position:relative;aspect-ratio:1180/420;border-radius:4px;overflow:hidden;background:#ccd}
-  .slide{position:absolute;inset:0;opacity:0;transition:opacity .6s;display:flex;align-items:center;padding:6% 7%}
+  .slides{position:relative;aspect-ratio:1180/420;border-radius:4px;overflow:hidden}
+  .slide{position:absolute;inset:0;opacity:0;transition:opacity .5s;display:flex;align-items:center;padding:6% 7%}
   .slide.on{opacity:1;z-index:1}
-  .slide.generic{background:linear-gradient(120deg,var(--azul),var(--azul-2));color:#fff}
-  .slide.generic h2{font-size:clamp(20px,3.4vw,40px);margin:0 0 8px}
-  .slide.generic p{margin:0;opacity:.85}
-
-  .slide.par{background:linear-gradient(90deg,var(--azul) 38%,rgba(0,69,124,.15) 80%),var(--rombos),var(--azul);color:#fff;cursor:pointer;gap:5%}
-  .slide.par::before{content:"";position:absolute;left:5.3%;top:14%;bottom:14%;width:5px;background:linear-gradient(#fff 0 62%,var(--azul-medio) 62% 86%,#fff 86%)}
-  .slide.par .txt{flex:1.3}
-  .kicker{display:inline-block;border-left:4px solid var(--azul-claro);padding:2px 10px;font-size:clamp(11px,1.2vw,14px);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff;margin-bottom:12px}
-  .slide.par h2{font-size:clamp(24px,4.4vw,54px);font-weight:400;margin:0 0 10px;color:#fff}
-  .slide.par p{font-size:clamp(13px,1.6vw,19px);margin:0 0 18px;max-width:34ch}
-  .slide.par .cta{display:inline-block;background:#fff;color:var(--azul);border-radius:4px;padding:clamp(8px,1.1vw,13px) clamp(14px,2vw,24px);font-weight:700;font-size:clamp(13px,1.5vw,17px)}
-  .slide.par .art{flex:1;display:flex;justify-content:center}
-  .bubbles{position:relative;width:min(100%,300px);aspect-ratio:1}
-  .bubble{position:absolute;border-radius:22px;padding:6% 8%;font-size:clamp(11px,1.4vw,16px);font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.08)}
-  .bubble.a{left:0;top:12%;background:#fff;color:var(--azul-osc);border-bottom-left-radius:4px}
-  .bubble.b{right:0;top:46%;background:var(--azul-claro);color:var(--azul-osc);border-bottom-right-radius:4px}
-  .bubble.c{left:10%;bottom:4%;background:#fff;color:var(--gris);font-weight:500}
-
+  .slide.generic{background:linear-gradient(120deg,var(--azul),#4A5A7A);color:#fff}
+  .slide.generic h2{font-size:clamp(20px,3.4vw,40px);font-weight:400;margin-bottom:8px}
+  .slide.contigo{background:linear-gradient(90deg,var(--azul) 40%,rgba(0,69,124,.15) 82%),var(--rombos),var(--azul);color:#fff;cursor:pointer}
+  .slide.contigo::before{content:"";position:absolute;left:5.3%;top:14%;bottom:14%;width:5px;background:linear-gradient(#fff 0 62%,var(--azul-medio) 62% 86%,#fff 86%)}
+  .slide.contigo h2{font-size:clamp(28px,5vw,62px);font-weight:400;margin:6px 0 10px}
+  .slide.contigo p{font-size:clamp(13px,1.6vw,19px);margin:0 0 18px;max-width:36ch;color:#E3E9F4}
+  .slide.contigo .cta{display:inline-block;background:#fff;color:var(--azul);border-radius:4px;padding:clamp(8px,1.1vw,13px) clamp(14px,2vw,24px);font-weight:700;font-size:clamp(13px,1.5vw,17px)}
+  .kicker{display:inline-block;border-left:4px solid var(--azul-claro);padding:2px 10px;font-size:clamp(11px,1.2vw,14px);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#fff}
   .car-ctrl{display:flex;justify-content:center;gap:8px;margin-top:10px}
   .car-ctrl button{width:10px;height:10px;border-radius:50%;border:0;background:#b8c0cf;padding:0}
   .car-ctrl button.on{background:var(--azul)}
   .arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.85);font-size:18px}
   .arrow.prev{left:26px}.arrow.next{right:26px}
+  .home-sections{max-width:1180px;margin:0 auto 60px;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+  .ph-card{background:#fff;border:1px solid var(--linea);border-radius:4px;padding:16px}
+  .ph-card h3{font-size:15px;color:var(--azul);margin-bottom:6px}
+  .ph{height:10px;background:#e8ebf1;border-radius:4px;margin:8px 0}.ph.s{width:60%}
 
-  .home-sections{max-width:1180px;margin:0 auto 40px;padding:0 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-  .card{background:#fff;border:1px solid var(--linea);border-radius:4px;padding:16px}
-  .card h3{margin:0 0 6px;font-size:15px;color:var(--azul)}
-  .ph{height:10px;background:#e8ebf1;border-radius:4px;margin:8px 0}
-  .ph.s{width:60%}
+  /* ---------- Barra superior de UCA Contigo ---------- */
+  .bar{background:#fff;border-bottom:1px solid var(--linea);position:sticky;top:0;z-index:20}
+  .bar .in{max-width:1040px;margin:auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .urgent{background:var(--urg-tenue);border-bottom:1px solid #f3d9b1;font-size:13px;color:var(--tinta)}
+  .urgent .in{max-width:1040px;margin:auto;padding:7px 16px}
+  .urgent b{color:var(--urg)}
 
-  .view{display:none}
-  .view.on{display:block}
+  /* ---------- Progreso de la demo (mismo que en las diapositivas) ---------- */
+  .prog{list-style:none;margin:0;padding:10px 16px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;background:var(--azul-osc)}
+  .prog li{font-size:13px;color:#C9D3E6;padding:5px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.25)}
+  .prog li b{color:var(--azul-claro);margin-right:4px}
+  .prog li.on{background:#fff;color:var(--azul-osc);font-weight:700;border-color:#fff}
+  .prog li.on b{color:var(--azul)}
+  .prog li.done{color:#fff}
+  .prog li.done::after{content:" ✓"}
 
-  /* ---------- Landing ---------- */
-  .lp-bar{background:#fff;border-bottom:1px solid var(--linea);position:sticky;top:0;z-index:20}
-  .lp-bar .wrap{max-width:1040px;margin:auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .lp-bar .back{background:none;border:0;color:var(--azul);font-weight:600;padding:0}
-  .lp-bar .go{background:var(--par);color:#fff;border:0;border-radius:4px;padding:8px 14px;font-weight:700;font-size:14px}
-  .urgent{background:#fff4e5;border-bottom:1px solid #f3d9b1;font-size:13px}
-  .urgent .wrap{max-width:1040px;margin:auto;padding:8px 16px}
-  .urgent b{color:#8a4b00}
+  /* ---------- Botones y elementos comunes ---------- */
+  .btn{display:inline-block;background:var(--azul);color:#fff;border:0;border-radius:4px;padding:14px 24px;font-weight:700;font-size:17px;text-decoration:none;text-align:center}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.light{background:#fff;color:var(--azul)}
+  .btn.ghost{background:transparent;border:1.5px solid currentColor;color:inherit}
+  .btn.sm{padding:9px 16px;font-size:15px}
+  .btn.block{width:100%}
+  .link{background:none;border:0;color:var(--azul);font-weight:700;padding:6px 0;text-decoration:underline;text-underline-offset:3px}
+  .sec{max-width:1040px;margin:auto;padding:56px 16px}
+  .sec h2{font-size:clamp(24px,3vw,32px);font-weight:400;color:var(--azul);padding-bottom:10px;border-bottom:1px solid var(--regla);margin-bottom:14px}
+  .sub{color:var(--gris);margin:0 0 28px;max-width:62ch}
+  .lines{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px}
+  .lines b{color:var(--urg)}
 
-  .sec{max-width:1040px;margin:auto;padding:48px 16px}
-  .sec h2{font-size:clamp(24px,3vw,32px);font-weight:400;margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--regla);color:var(--azul)}
-  .sec .sub{color:var(--gris);margin:0 0 28px;max-width:60ch}
+  /* ---------- 1 · Portada de la landing ---------- */
+  .hero{background:linear-gradient(90deg,var(--azul) 48%,rgba(0,69,124,.25) 100%),var(--rombos),var(--azul);color:#fff}
+  .hero .in{max-width:1040px;margin:auto;padding:64px 16px;display:grid;grid-template-columns:1.25fr 1fr;gap:40px;align-items:center}
+  .hero h1{font-size:clamp(40px,6vw,64px);font-weight:400;margin:12px 0 14px}
+  .hero .lead{font-size:clamp(16px,1.8vw,19px);color:#E3E9F4;margin:0 0 22px;max-width:46ch}
+  .guar{list-style:none;padding:0;margin:0 0 26px;display:flex;flex-wrap:wrap;gap:8px}
+  .guar li{border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700}
+  .says{margin-top:26px;font-size:14px;color:#DCE4F1}
+  .says q{font-style:italic;quotes:"“" "”";margin-right:10px;white-space:nowrap}
+  .peek{background:#fff;color:var(--tinta);border-radius:6px;padding:20px;box-shadow:0 14px 40px rgba(0,0,0,.25)}
+  .peek small{display:block;color:var(--gris);font-size:12px;margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em}
 
-  .hero{background:linear-gradient(90deg,var(--azul) 45%,rgba(0,69,124,.2) 95%),var(--rombos),var(--azul);color:#fff}
-  .hero .kicker{color:#fff}
-  .hero .sec{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center;padding-top:56px;padding-bottom:56px}
-  .hero h1{font-size:clamp(32px,5vw,52px);font-weight:400;margin:0 0 14px;color:#fff}
-  .hero p.lead{color:#E3E9F4}
-  .hero p.lead{font-size:clamp(16px,1.8vw,19px);margin:0 0 22px;max-width:44ch}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 26px;padding:0;list-style:none}
-  .chips li{background:rgba(255,255,255,.14);color:#fff!important;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;color:var(--par-osc)}
-  .btn{display:inline-block;background:var(--par);color:#fff;border:0;border-radius:4px;padding:14px 22px;font-weight:700;font-size:17px;text-decoration:none}
-  .btn.ghost{background:transparent;color:var(--par-osc);border:1.5px solid var(--par);margin-left:8px}
-  .hero .btn{background:#fff;color:var(--azul)}
-  .hero .btn.ghost{background:transparent;color:#fff;border-color:#fff}
-  .hero .chat{background:#fff;color:var(--tinta);border-radius:6px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:10px}
-  .msg{max-width:85%;padding:10px 14px;border-radius:16px;font-size:15px}
-  .msg.me{background:var(--fondo);align-self:flex-start;border-bottom-left-radius:4px}
-  .msg.par{background:var(--par);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
-  .chat small{color:var(--gris);text-align:center;font-size:12px}
-
-  .mirror{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-  .mirror div{background:#fff;border:1px solid var(--linea);border-radius:6px;padding:18px}
-  .mirror q{display:block;font-weight:700;color:var(--par-osc);margin-bottom:8px;quotes:"“" "”"}
-  .mirror p{margin:0;color:var(--gris);font-size:15px}
-
-  .isnot{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  .isnot > div{border-radius:6px;padding:20px}
-  .isnot .is{background:var(--par-claro)}
-  .isnot .not{background:#fff;border:1px solid var(--linea)}
-  .isnot h3{margin:0 0 10px;font-size:18px}
-  .isnot ul{margin:0;padding-left:20px}
-  .isnot li{margin-bottom:6px}
-
-  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;counter-reset:s;list-style:none;padding:0;margin:0}
-  .steps li{background:#fff;border:1px solid var(--linea);border-radius:6px;padding:18px;counter-increment:s}
-  .steps li::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--par);color:#fff;font-weight:700;margin-bottom:10px}
-  .steps b{display:block;margin-bottom:4px}
+  /* ---------- 2 · Cómo funciona ---------- */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:s;list-style:none;padding:0;margin:0}
+  .steps li{background:#fff;border:1px solid var(--linea);border-radius:6px;padding:20px;counter-increment:s}
+  .steps li::before{content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--azul);color:#fff;font-weight:700;margin-bottom:10px}
+  .steps b{display:block;margin-bottom:4px;color:var(--azul-osc)}
   .steps span{color:var(--gris);font-size:15px}
+  .ia-note{margin-top:14px;background:var(--azul-tenue);border-radius:6px;padding:12px 16px;font-size:15px}
 
-  .privacy{background:#fff;border:1px solid var(--linea);border-radius:6px;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-  .privacy div b{display:block;color:var(--par-osc);margin-bottom:4px}
-  .privacy div span{color:var(--gris);font-size:15px}
+  /* ---------- 3 · Elige a tu par ---------- */
+  .peers{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+  .pc{background:#fff;border:1.5px solid var(--linea);border-radius:6px;padding:18px;display:flex;flex-direction:column;text-align:left}
+  .pc.sel{border-color:var(--azul);box-shadow:0 0 0 2px var(--azul) inset}
+  .pc .top{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+  .av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:20px;flex:none}
+  .pc b{display:block;font-size:17px;color:var(--azul-osc)}
+  .pc small{color:var(--gris);font-size:13px}
+  .pc .bio{font-style:italic;color:var(--gris);font-size:14px;margin:0 0 10px}
+  .tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+  .tags span{font-size:12px;background:var(--fondo);border-radius:999px;padding:2px 8px}
+  .avail{font-size:12px;color:var(--verde);font-weight:700;margin:0 0 12px}
+  .pc .btn{margin-top:auto}
+  .badge{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:2px 8px;margin-bottom:8px}
+  .badge.same{background:var(--azul-tenue);color:var(--azul-osc)}
+  .badge.other{background:var(--verde-tenue);color:var(--verde)}
+  .sup{margin-top:14px;display:flex;gap:14px;align-items:center;background:#fff;border:1px dashed var(--azul-medio);border-radius:6px;padding:14px 18px}
+  .sup .av{background:var(--gris)}
 
-  /* ---------- Agenda ---------- */
-  .agenda-wrap{background:#fff;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
-  .booking{display:grid;grid-template-columns:1fr 300px;gap:28px;align-items:start}
-  .step{border:1px solid var(--linea);border-radius:6px;padding:18px;margin-bottom:14px;background:#fff}
-  .step h3{margin:0 0 4px;font-size:17px;display:flex;gap:10px;align-items:center}
-  .step h3 .n{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--par);color:#fff;font-size:13px;flex:none}
-  .step .hint{display:block;color:var(--gris);font-size:14px;margin:0 0 14px}
-  label.q{display:block;font-weight:600;margin:12px 0 6px;font-size:15px}
+  /* ---------- 4 · Privacidad y seguridad ---------- */
+  .safe{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .safe div{background:#fff;border:1px solid var(--linea);border-radius:6px;padding:18px 18px 18px 54px;position:relative}
+  .safe div::before{content:"✓";position:absolute;left:18px;top:16px;color:var(--verde);font-weight:700;font-size:20px}
+  .safe b{display:block;color:var(--azul-osc);margin-bottom:2px}
+  .safe span{color:var(--gris);font-size:15px}
+
+  /* ---------- 5 · Preguntas frecuentes ---------- */
+  details{background:#fff;border:1px solid var(--linea);border-radius:4px;padding:14px 16px;margin-bottom:8px}
+  summary{font-weight:700;cursor:pointer;color:var(--azul-osc)}
+  details p{margin:10px 0 0;color:var(--gris)}
+
+  .foot{background:var(--azul);color:#DCE4F1;font-size:14px}
+  .foot .in{max-width:1040px;margin:auto;padding:36px 16px;display:grid;gap:14px}
+  .foot .tag{font-family:"Times New Roman",Times,serif;font-size:26px;color:#fff}
+  .foot details{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
+  .foot summary{color:#fff}
+  .foot details p{color:#DCE4F1}
+  .foot input{width:100%;margin-top:6px}
+
+  /* ---------- Recorrido (pasos 2 a 4) ---------- */
+  .flow{max-width:720px;margin:auto;padding:28px 16px 80px}
+  .flow h1{font-size:clamp(26px,4vw,34px);font-weight:400;color:var(--azul);margin-bottom:6px}
+  .flow .sub{margin-bottom:22px}
+  .q{background:#fff;border:1px solid var(--linea);border-radius:6px;padding:18px;margin-bottom:14px}
+  .q > b{display:block;color:var(--azul-osc);margin-bottom:10px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1.5px solid var(--linea);background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;color:var(--tinta)}
+  .chip[aria-pressed="true"]{background:var(--azul);border-color:var(--azul);color:#fff}
+  .switch{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+  .switch input{margin-top:3px;width:18px;height:18px;accent-color:var(--azul);flex:none}
+  .switch small{display:block;color:var(--gris)}
+  label.l{display:block;font-weight:700;color:var(--azul-osc);margin:12px 0 6px;font-size:15px}
   input[type=text],select,textarea{width:100%;padding:10px 12px;border:1px solid #c9cfda;border-radius:4px;font:inherit;background:#fff}
-  .choices{display:flex;flex-wrap:wrap;gap:8px}
-  .choices label{display:flex;align-items:center;gap:6px;border:1px solid #c9cfda;border-radius:4px;padding:8px 12px;background:#fff;font-size:14px;cursor:pointer}
-  .choices label:has(input:checked){border-color:var(--par);background:var(--par-claro)}
-  .choices input{accent-color:var(--par)}
-  .switch{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--linea);border-radius:4px;padding:12px;cursor:pointer;background:#fff}
-  .switch:has(input:checked){border-color:var(--par);background:var(--par-claro)}
-  .switch input{margin-top:3px;accent-color:var(--par);width:18px;height:18px;flex:none}
-  .switch small{display:block;color:var(--gris);font-weight:400}
-
-  .who-mode{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-  .who-mode label{border:1.5px solid var(--linea);border-radius:4px;padding:12px;cursor:pointer;display:block}
-  .who-mode label:has(input:checked){border-color:var(--par);background:var(--par-claro)}
-  .who-mode input{accent-color:var(--par);margin-right:6px}
-  .who-mode small{display:block;color:var(--gris);margin-top:2px}
-
-  .peers{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:12px}
-  .peer{border:1.5px solid var(--linea);border-radius:6px;padding:12px;cursor:pointer;background:#fff;text-align:left;display:block;width:100%}
-  .peer.sel{border-color:var(--par);background:var(--par-claro)}
-  .peer .top{display:flex;gap:10px;align-items:center;margin-bottom:8px}
-  .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none}
-  .peer b{display:block}
-  .peer small{color:var(--gris);font-size:13px}
-  .peer .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-  .peer .tags span{font-size:12px;background:var(--fondo);border-radius:999px;padding:2px 8px}
-  .peer .mod{font-size:12px;color:var(--par);font-weight:600;margin-top:6px;display:block}
-  .empty{color:var(--gris);font-size:14px;padding:10px;background:var(--fondo);border-radius:4px}
-
+  .actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+  .demo-fill{font-size:13px}
+  .lanes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:10px}
+  .lane > small{display:block;font-weight:700;color:var(--gris);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
   .days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
   .day{flex:none;width:64px;border:1.5px solid var(--linea);border-radius:4px;padding:8px 4px;text-align:center;background:#fff}
   .day small{display:block;color:var(--gris);font-size:12px;text-transform:capitalize}
   .day b{font-size:18px}
-  .day.sel{border-color:var(--par);background:var(--par);color:#fff}
-  .day.sel small{color:#dfeeed}
+  .day[aria-pressed="true"]{border-color:var(--azul);background:var(--azul);color:#fff}
+  .day[aria-pressed="true"] small{color:#DCE4F1}
   .day:disabled{opacity:.35;cursor:not-allowed}
-  .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
-  .slot{border:1.5px solid var(--linea);border-radius:4px;padding:8px;background:#fff;font-weight:600}
-  .slot.sel{border-color:var(--par);background:var(--par);color:#fff}
-  .slot small{display:block;font-weight:400;font-size:11px;opacity:.8}
-  .legend{font-size:13px;color:var(--gris);margin-top:10px}
+  .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+  .slot{border:1.5px solid var(--linea);border-radius:4px;padding:8px;background:#fff;font-weight:700}
+  .slot small{display:block;font-weight:400;font-size:11px}
+  .slot[aria-pressed="true"]{border-color:var(--azul);background:var(--azul);color:#fff}
+  .empty{color:var(--gris);font-size:14px;padding:10px;background:var(--fondo);border-radius:4px}
+  .ticket{background:#fff;border:1px solid var(--linea);border-radius:6px;padding:20px;margin-bottom:14px}
+  .ticket .top{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+  .ticket dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0 0}
+  .ticket dt{color:var(--gris)}.ticket dd{margin:0;font-weight:700}
+  .seal{background:var(--verde-tenue);color:var(--verde);font-weight:700;border-radius:4px;padding:10px 14px;font-size:14px}
+  .help{background:var(--urg-tenue);border:1px solid #f0cf9c;border-radius:6px;padding:16px 18px}
+  .help b{color:var(--urg)}
+  .help .call{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .help .call a{background:var(--urg);color:#fff;text-decoration:none;border-radius:4px;padding:10px 14px;font-weight:700}
+  .help .call a.alt{background:#fff;color:var(--urg);border:1.5px solid var(--urg)}
+  .scale{display:flex;gap:6px}.scale .chip{flex:1;text-align:center}
+  .done-ok{width:56px;height:56px;border-radius:50%;background:var(--azul);color:#fff;display:grid;place-items:center;font-size:30px;margin-bottom:14px}
 
-  .summary{position:sticky;top:70px;background:var(--par-claro);border-radius:6px;padding:18px}
-  .summary h3{margin:0 0 12px;font-size:17px;color:var(--par-osc)}
-  .summary dl{margin:0 0 14px;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px}
-  .summary dt{color:var(--gris)}
-  .summary dd{margin:0;font-weight:600}
-  .primary{background:var(--par);color:#fff;border:0;border-radius:4px;padding:13px 18px;font-weight:700;font-size:16px;width:100%}
-  .primary:disabled{opacity:.45;cursor:not-allowed}
-  .summary .free{font-size:13px;color:var(--par-osc);margin:10px 0 0;text-align:center}
-
-  details{background:#fff;border:1px solid var(--linea);border-radius:4px;padding:14px 16px;margin-bottom:10px}
-  summary{font-weight:700;cursor:pointer;color:var(--par-osc)}
-  details p{margin:10px 0 0;color:var(--gris)}
-
-  .lp-foot{background:var(--azul);color:#DCE4F1;font-size:14px}
-  .lp-foot .wrap{max-width:1040px;margin:auto;padding:28px 16px;display:grid;gap:8px}
-  .lp-foot b{color:#fff}
-
-  /* ---------- IA conecta / personas escuchan ---------- */
-  .ai-band{background:linear-gradient(90deg,var(--azul-osc) 50%,rgba(0,43,85,.6)),var(--rombos),var(--azul-osc);color:#E3E9F4}
-  .ai-band .sec{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-  .ai-band h2{color:#fff;grid-column:1/-1;margin-bottom:4px}
-  .ai-band .col{background:rgba(255,255,255,.07);border-radius:6px;padding:18px}
-  .ai-band .col b{display:block;color:#fff;font-size:18px;margin-bottom:6px}
-
-  /* ---------- Red de apoyo ---------- */
-  .red{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px}
-  .red > div{background:#fff;border:1px solid var(--linea);border-radius:6px;padding:18px;display:flex;flex-direction:column;border-top:4px solid var(--c,var(--par))}
-  .red h3{margin:0 0 6px;font-size:17px;color:var(--c,var(--par-osc))}
-  .red p{margin:0 0 10px;color:var(--gris);font-size:15px}
-  .red .tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:12px}
-  .red .tags span{font-size:12px;background:var(--fondo);border-radius:999px;padding:3px 9px}
-  .red .status{font-size:13px;font-weight:600;margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
-  .red .status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--dot,#9aa3b2)}
-  .red .status.live{--dot:#2e9d5b;color:#1f6b3e}
-  .red .act{margin-top:10px;background:none;border:0;padding:0;color:var(--c,var(--par));font-weight:700;text-align:left;text-decoration:none}
-  .avail{display:block;font-size:12px;color:#1f6b3e;font-weight:600;margin-top:4px}
-  .join{background:var(--par-claro);border-radius:6px;padding:24px;display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:start}
-  .join h2{margin-top:0}
-  .join form{background:#fff;border-radius:6px;padding:16px}
-  .join form .primary{margin-top:12px}
-
-  /* ---------- Equipo ---------- */
-  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
-  .tabs button{border:1.5px solid var(--linea);background:#fff;border-radius:999px;padding:7px 16px;font-weight:600;font-size:14px;color:var(--tinta)}
-  .tabs button.on{background:var(--par-osc);border-color:var(--par-osc);color:#fff}
-  .team{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
-  .tm{background:#fff;border:1px solid var(--linea);border-radius:6px;padding:20px 16px;text-align:center;display:flex;flex-direction:column;align-items:center}
-  .tm .photo{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:30px;font-weight:700;margin-bottom:10px}
-  .tm b{font-size:17px}
-  .tm .role{display:inline-block;border:1px solid var(--linea);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;margin:6px 0 8px}
-  .tm .bio{color:var(--gris);font-size:14px;font-style:italic;margin:0 0 10px}
-  .tm .tags{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-bottom:8px}
-  .tm .tags span{font-size:12px;background:var(--fondo);border-radius:999px;padding:2px 8px}
-  .tm .meta{font-size:13px;color:var(--gris);margin-bottom:12px}
-  .tm .avail{margin:0 0 12px}
-  .tm .book{margin-top:auto;width:100%;background:var(--par);color:#fff;border:0;border-radius:4px;padding:11px;font-weight:700}
-  .tm .book:disabled{background:#c9cfda;cursor:not-allowed}
-  .tm.pro .book:not(:disabled){background:var(--azul-2)}
-
-  /* ---------- Asistente ---------- */
-  .as-wrap{max-width:640px;margin:0 auto;padding:16px 16px 40px;min-height:calc(100vh - 90px);display:flex;flex-direction:column}
-  .as-head{display:flex;gap:10px;align-items:center;padding:8px 0 14px;border-bottom:1px solid var(--linea);margin-bottom:14px}
-  .as-head .av{background:var(--par)}
-  .as-head small{display:block;color:var(--gris)}
-  .thread{display:flex;flex-direction:column;gap:10px;flex:1}
-  .b-ai,.b-me{max-width:88%;padding:11px 14px;border-radius:16px;font-size:15px;animation:in .25s ease}
-  .b-ai{background:#fff;border:1px solid var(--linea);align-self:flex-start;border-bottom-left-radius:4px}
-  .b-me{background:var(--par);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
-  @keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-  .quick{display:flex;flex-wrap:wrap;gap:8px;align-self:flex-end;justify-content:flex-end;max-width:95%}
-  .quick button{border:1.5px solid var(--par);background:#fff;color:var(--par-osc);border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px}
-  .quick button.on{background:var(--par);color:#fff}
-  .quick .done{background:var(--par);color:#fff}
-  .compose{display:flex;gap:8px;margin-top:14px;position:sticky;bottom:0;background:var(--fondo);padding:10px 0}
-  .compose input{flex:1}
-  .compose button{background:var(--par);color:#fff;border:0;border-radius:4px;padding:0 16px;font-weight:700}
-  .typing{align-self:flex-start;color:var(--gris);font-size:13px;padding:4px 8px}
-  .card-in{background:#fff;border:1px solid var(--linea);border-radius:6px;padding:16px;align-self:stretch;animation:in .25s ease}
-  .card-in h4{margin:0 0 10px;font-size:16px;color:var(--par-osc)}
-  .card-in .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .match{display:flex;gap:12px;align-items:center;margin-bottom:10px}
-  .match .av{width:52px;height:52px;font-size:20px}
-  .match b{display:block;font-size:17px}
-  .match small{color:var(--gris)}
-  .why{margin:0 0 12px;padding-left:18px;color:var(--gris);font-size:14px}
-  .alert{background:#fff4e5;border:1.5px solid #e8a33d;border-radius:6px;padding:16px;align-self:stretch;animation:in .25s ease}
-  .alert h4{margin:0 0 8px;color:#8a4b00}
-  .alert .call{display:block;text-align:center;background:var(--rojo);color:#fff;border-radius:4px;padding:12px;font-weight:700;text-decoration:none;margin:10px 0}
-  .alert .sec-btn{width:100%;border:1.5px solid var(--par);background:#fff;color:var(--par-osc);border-radius:4px;padding:11px;font-weight:700}
-  .ai-note{font-size:12px;color:var(--gris);text-align:center;margin-top:8px}
-
-  /* ---------- Globito y panel de chat ---------- */
+  /* ---------- Asistente (globito) ---------- */
   .fab{position:fixed;left:16px;bottom:16px;z-index:55;display:flex;align-items:center;gap:10px;background:var(--azul);color:#fff;border:0;border-radius:999px;padding:7px 18px 7px 7px;box-shadow:0 8px 24px rgba(0,69,124,.35);font-weight:700;font-size:15px}
-  .fab-ic{position:relative;width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none}
-  .fab-ic::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #fff;opacity:0;animation:ping 2.4s ease-out 1.5s 3}
-  @keyframes ping{0%{opacity:.8;transform:scale(.9)}100%{opacity:0;transform:scale(1.35)}}
-  .fab .x{display:none;font-size:26px;line-height:1;color:var(--azul)}
-  .fab.open svg{display:none}.fab.open .x{display:block}
-  .chat-panel{position:fixed;left:16px;bottom:84px;z-index:60;width:min(400px,calc(100vw - 32px));height:min(640px,calc(100vh - 110px));background:var(--fondo);border:1px solid var(--linea);border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden;animation:in .2s ease}
-  .cp-head{display:flex;align-items:center;gap:10px;background:var(--azul);color:#fff;padding:12px 14px}
-  .cp-head .av{background:#fff;color:var(--azul);width:34px;height:34px}
-  .cp-title{flex:1;min-width:0}
-  .cp-title small{display:block;color:#DCE4F1;font-size:12px}
-  .cp-131{background:var(--rojo);color:#fff;text-decoration:none;font-weight:700;border-radius:4px;padding:4px 8px;font-size:13px}
-  .cp-close{background:none;border:0;color:#fff;font-size:28px;line-height:1;padding:0 4px}
-  .chat-panel .thread{flex:1;overflow-y:auto;padding:14px}
-  .chat-panel .compose{position:static;margin:0;padding:10px 12px;border-top:1px solid var(--linea);background:#fff}
-  .chat-panel .card-in .row2{grid-template-columns:1fr}
-  @media (max-width:600px){
-    .chat-panel{left:0;right:0;top:0;bottom:0;width:auto;height:auto;border-radius:0;border:0}
-    .fab-txt{display:none}.fab{padding:7px}
-  }
+  .fab-ic{width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none;color:var(--azul);font-size:24px;line-height:1}
+  .panel{position:fixed;left:16px;bottom:84px;z-index:60;width:min(380px,calc(100vw - 32px));max-height:min(600px,calc(100vh - 110px));background:var(--fondo);border:1px solid var(--linea);border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden}
+  .panel-h{display:flex;align-items:center;gap:10px;background:var(--azul);color:#fff;padding:12px 14px}
+  .panel-h div{flex:1}.panel-h small{display:block;color:#DCE4F1;font-size:12px}
+  .panel-h button{background:none;border:0;color:#fff;font-size:26px;line-height:1}
+  .thread{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+  .b-ai,.b-me{max-width:88%;padding:10px 13px;border-radius:14px;font-size:14px}
+  .b-ai{background:#fff;border:1px solid var(--linea);align-self:flex-start;border-bottom-left-radius:4px}
+  .b-me{background:var(--azul);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+  .quick{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+  .quick button{border:1.5px solid var(--azul);background:#fff;color:var(--azul-osc);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+  .compose{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--linea);background:#fff}
+  .compose button{background:var(--azul);color:#fff;border:0;border-radius:4px;padding:0 14px;font-weight:700}
 
-  /* ---------- Confirmación y encuesta ---------- */
-  .flow{max-width:620px;margin:0 auto;padding:40px 16px 70px}
-  .flow h1{font-size:28px;margin:0 0 10px;color:var(--par-osc)}
-  .flow .lead{color:var(--gris);margin:0 0 20px}
-  .ok{width:56px;height:56px;border-radius:50%;background:var(--par);color:#fff;display:grid;place-items:center;font-size:30px;margin-bottom:14px}
-  .ticket{background:#fff;border:1px solid var(--linea);border-radius:6px;padding:18px;margin-bottom:18px}
-  .ticket dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 14px}
-  .ticket dt{color:var(--gris)}
-  .ticket dd{margin:0;font-weight:600}
-  .linkbtn{background:none;border:0;color:var(--azul);font-weight:600;padding:8px 0}
-  .scale label{flex:1;justify-content:center}
-  .field{margin-bottom:18px}
-
-  /* ---------- Panel de facilitador ---------- */
-  .fac-btn{position:fixed;right:12px;bottom:12px;z-index:50;background:var(--azul);color:#fff;border:0;border-radius:999px;padding:8px 14px;font-size:13px}
-  .fac{position:fixed;right:12px;bottom:56px;z-index:50;width:min(340px,calc(100vw - 24px));max-height:72vh;overflow:auto;background:#fff;border:1px solid var(--linea);border-radius:4px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:14px;font-size:13px;display:none}
-  .fac.on{display:block}
-  .fac h4{margin:0 0 8px;font-size:14px}
+  /* ---------- Etiqueta de prototipo, modo y panel de métricas ---------- */
+  .proto-tag{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:50;background:#111;color:#fff;font-size:11px;padding:5px 10px;border-radius:4px;opacity:.8;white-space:nowrap;pointer-events:none}
+  .mode{position:fixed;right:12px;bottom:12px;z-index:56;background:#fff;color:var(--azul);border:1.5px solid var(--azul);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700}
+  body.review .mode{background:var(--azul);color:#fff}
+  .fac{position:fixed;right:12px;bottom:56px;z-index:50;width:min(330px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:#fff;border:1px solid var(--linea);border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:14px;font-size:13px}
+  .fac h4{margin:0 0 8px;font-size:14px;color:var(--azul-osc)}
   .fac table{width:100%;border-collapse:collapse;margin-bottom:10px}
   .fac td{padding:4px 0;border-bottom:1px solid #eef0f4}
-  .fac td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
-  .fac tr.sep td{padding-top:10px;color:var(--gris);font-weight:600;border-bottom:0}
-  .fac .log{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--gris);max-height:140px;overflow:auto;background:var(--fondo);padding:6px;border-radius:6px}
-  .fac .row{display:flex;gap:6px;margin-top:8px}
-  .fac .row button{flex:1;border:1px solid var(--linea);background:#fff;border-radius:6px;padding:6px}
+  .fac td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  .fac tr.sep td{padding-top:10px;color:var(--gris);border-bottom:0}
+  .fac .log{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--gris);max-height:110px;overflow:auto;background:var(--fondo);padding:6px;border-radius:4px}
+  .fac button{margin-top:8px;width:100%;border:1px solid var(--linea);background:#fff;border-radius:4px;padding:6px}
 
   @media (max-width:820px){
-    nav.menu{display:none}
+    nav.menu,.arrow{display:none}
     .slides{aspect-ratio:4/5}
-    .slide.par{flex-direction:column;align-items:flex-start;justify-content:center}
-    .slide.par .art,.arrow{display:none}
-    .hero .sec,.booking,.isnot,.ai-band .sec,.card-in .row2,.join{grid-template-columns:1fr}
-    .hero .chat{display:none}
-    .summary{position:static}
-    .who-mode{grid-template-columns:1fr}
-    .btn.ghost{margin:10px 0 0}
+    .hero .in,.steps,.safe,.lanes{grid-template-columns:1fr}
+    .peek{display:none}
+  }
+  @media (max-width:600px){
+    .panel{left:0;right:0;top:0;bottom:0;width:auto;max-height:none;border-radius:0}
+    .fab span:last-child{display:none}.fab{padding:7px}
+    .proto-tag{display:none}
   }
 </style>
 </head>
@@ -331,920 +239,403 @@
 
 <div class="proto-tag">Prototipo · no es el sitio oficial · perfiles y horarios de ejemplo</div>
 
-<!-- ================= PORTADA SIMULADA ================= -->
+<!-- ============ PORTADA UCA SIMULADA ============ -->
 <section class="view on" id="v-home">
-  <div class="topbar"><div class="wrap">
-    <span>Biblioteca</span><span>Repositorio</span><span>Calendario académico</span><span>Directorio</span><span>Portal de Estudiantes</span>
-  </div></div>
-  <header class="main"><div class="wrap">
+  <div class="topbar"><div class="in"><span>Biblioteca</span><span>Repositorio</span><span>Calendario académico</span><span>Directorio</span><span>Portal de Estudiantes</span></div></div>
+  <header class="main"><div class="in">
     <div class="brand"><div class="logo-slot" title="Insertar aquí el logo oficial de la UCA">Logo<br>UCA</div><div class="uname">Universidad Centroamericana<br>José Simeón Cañas</div></div>
     <nav class="menu"><span>Admisión</span><span>Oferta académica</span><span>Vida estudiantil</span><span>Acerca de la UCA</span><span>Graduados</span></nav>
   </div></header>
-
   <div class="carousel">
     <div class="slides">
-      <div class="slide par" id="banner-par" role="link" tabindex="0" aria-label="UCA Contigo: habla con un par">
-        <div class="txt">
+      <div class="slide contigo on" id="banner" role="link" tabindex="0" aria-label="UCA Contigo: ¿algo te pesa? Habla con un par">
+        <div>
           <span class="kicker">UCA Contigo</span>
-          <h2>¿Semana pesada?<br>Habla con un par.</h2>
-          <p>Una conversación de 20 a 30 minutos con un estudiante formado para escuchar. Gratis, y anónima si quieres.</p>
-          <span class="cta">Conocer y agendar →</span>
-        </div>
-        <div class="art" aria-hidden="true">
-          <div class="bubbles">
-            <div class="bubble a">No sé por dónde empezar…</div>
-            <div class="bubble b">Te escucho. Cuéntame.</div>
-            <div class="bubble c">Virtual o presencial</div>
-          </div>
+          <h2>¿Algo te pesa?<br>Habla con un par.</h2>
+          <p>Una conversación de 20 a 30 minutos con un estudiante capacitado para escuchar. Gratis y sin dar tu nombre.</p>
+          <span class="cta">Hablar con un par →</span>
         </div>
       </div>
       <div class="slide generic"><div><h2>Inscripción ciclo 01-2027</h2><p>Banner existente (simulado)</p></div></div>
-      <div class="slide generic" style="background:linear-gradient(120deg,var(--azul-2),#4A5A7A)"><div><h2>Tutorías de acompañamiento</h2><p>Banner existente (simulado)</p></div></div>
+      <div class="slide generic"><div><h2>Tutorías de acompañamiento</h2><p>Banner existente (simulado)</p></div></div>
     </div>
-    <button class="arrow prev" aria-label="Anterior" onclick="go(-1)">‹</button>
-    <button class="arrow next" aria-label="Siguiente" onclick="go(1)">›</button>
+    <button class="arrow prev" aria-label="Banner anterior" onclick="slide(-1)">‹</button>
+    <button class="arrow next" aria-label="Banner siguiente" onclick="slide(1)">›</button>
     <div class="car-ctrl" id="dots"></div>
   </div>
-
   <div class="home-sections">
-    <div class="card"><h3>Eventos</h3><div class="ph"></div><div class="ph s"></div><div class="ph"></div></div>
-    <div class="card"><h3>Noticias</h3><div class="ph"></div><div class="ph"></div><div class="ph s"></div></div>
-    <div class="card"><h3>Toma nota</h3><div class="ph s"></div><div class="ph"></div><div class="ph"></div></div>
+    <div class="ph-card"><h3>Eventos</h3><div class="ph"></div><div class="ph s"></div><div class="ph"></div></div>
+    <div class="ph-card"><h3>Noticias</h3><div class="ph"></div><div class="ph"></div><div class="ph s"></div></div>
+    <div class="ph-card"><h3>Toma nota</h3><div class="ph s"></div><div class="ph"></div><div class="ph"></div></div>
   </div>
 </section>
 
-<!-- ================= LANDING ================= -->
+<!-- ============ PASO 1 · LANDING ============ -->
 <section class="view" id="v-landing">
-  <div class="lp-bar"><div class="wrap">
-    <button class="back unit" onclick="show('v-home')" aria-label="Volver a la UCA"><span class="logo-slot sm" title="Insertar aquí el logo oficial de la UCA">Logo</span>UCA Contigo</button>
-    <button class="go" onclick="openAssistant()">Empezar</button>
+  <div class="bar"><div class="in">
+    <button class="unit" onclick="go('v-home')" aria-label="Volver a la portada de la UCA"><span class="logo-slot sm">Logo</span>UCA Contigo</button>
+    <button class="btn sm" onclick="startFlow('landing-barra')">Hablar con un par</button>
   </div></div>
-  <div class="urgent"><div class="wrap">
-    <b>¿Estás en peligro o piensas en hacerte daño?</b> No esperes una cita: llama ya a la <b>línea 131</b> (Minsal) o a la Clínica de Asistencia Psicológica UCA <span class="todo">contacto por confirmar</span>.
-  </div></div>
+  <ol class="prog" aria-label="Pasos de la demo"></ol>
+  <div class="urgent"><div class="in"><b>¿Es una urgencia?</b> No esperes una cita. Líneas del Ministerio de Salud: <b>131</b> para hablar con alguien ahora · <b>132</b> para una emergencia médica.</div></div>
 
-  <!-- Hero -->
-  <div class="hero"><div class="sec">
+  <!-- 1. Portada -->
+  <div class="hero"><div class="in">
     <div>
       <span class="kicker">UCA Contigo · Escucha entre pares</span>
-      <h1>Pedir ayuda puede ser tan fácil como hablar con un compañero.</h1>
-      <p class="lead">Responde tres preguntas, sin dar tu nombre, y te conectamos con un estudiante de otra facultad, formado para escuchar y supervisado por psicólogos. A la hora que te quede bien, incluso de noche.</p>
-      <ul class="chips">
-        <li>Gratis</li><li>Sin dar tu nombre</li><li>20 a 30 min</li><li>Virtual o presencial</li>
-      </ul>
-      <button class="btn" onclick="openAssistant()">Empezar · 3 preguntas</button><a class="btn ghost" href="#agenda">Prefiero elegir yo</a>
+      <h1>¿Algo te pesa?</h1>
+      <p class="lead">Habla con un estudiante de la UCA, capacitado para escuchar y supervisado por una psicóloga. Es una conversación y un puente: no es terapia y no te compromete a nada.</p>
+      <ul class="guar"><li>Gratis</li><li>Sin dar tu nombre</li><li>20 a 30 min</li><li>No es terapia</li></ul>
+      <button class="btn light" onclick="startFlow('portada')">Hablar con un par</button>
+      <p class="says"><q>No es para tanto</q><q>No sé qué me pasa</q><q>Entre clases no me queda tiempo</q><br>Si alguna te suena, ya es motivo para conversar.</p>
     </div>
-    <div class="chat" aria-hidden="true">
-      <div class="msg me">Siento que no doy con todo. Pero tampoco es para ir al psicólogo, creo…</div>
-      <div class="msg par">Está bien no saberlo todavía. Cuéntame qué ha pasado esta semana.</div>
-      <div class="msg me">Los parciales, y en la casa también…</div>
-      <small>Así empieza una conversación con tu par</small>
+    <div class="peek" aria-hidden="true">
+      <small>Así se ve tu cita</small>
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><div class="av" style="background:#3D5BA9">L</div><div><b style="color:var(--azul-osc)">Luis</b><br><span style="font-size:13px;color:var(--gris)">4.º año · Comunicación Social</span></div></div>
+      <p style="margin:0 0 12px;font-style:italic;color:var(--gris);font-size:14px">“En primer año me sentí muy solo.”</p>
+      <div class="seal">✓ Capacitado y supervisado por una psicóloga de la UCA</div>
+      <p style="margin:12px 0 0;font-weight:700;color:var(--azul-osc)">Hoy · 6:00 p. m. · 20 a 30 min · virtual</p>
     </div>
   </div></div>
 
-  <!-- Espejo de necesidades -->
-  <div class="sec">
-    <h2>¿Te suena alguna de estas?</h2>
-    <p class="sub">No hace falta que sea algo grave. Si alguna te suena, ya es motivo suficiente para conversar.</p>
-    <div class="mirror">
-      <div><q>No es para tanto… pero no se me pasa.</q><p>No tiene que ser una crisis. Hablarlo a tiempo evita que crezca.</p></div>
-      <div><q>No quiero que nadie se entere.</q><p>Puedes agendar sin dar tu nombre y elegir a alguien que no sea de tu facultad.</p></div>
-      <div><q>Entre clases no me queda tiempo.</q><p>Son 20 a 30 minutos, también por videollamada, en horarios de almuerzo y por la tarde.</p></div>
-      <div><q>Siento que no doy con todo y he pensado en dejarlo.</q><p>Muchos estudiantes de primer año lo han pensado. Hablarlo te ayuda a ver opciones antes de decidir.</p></div>
-      <div><q>No sé a quién acudir ni cuánto cuesta.</q><p>Es gratis y empieza aquí. Si necesitas más, tu par te acompaña a dar el siguiente paso.</p></div>
-    </div>
-  </div>
-
-  <!-- Qué es / qué no es -->
-  <div class="sec" id="que-es" style="padding-top:0">
-    <h2>Qué es y qué no es</h2>
-    <p class="sub">Es un primer paso. No reemplaza a un psicólogo, y te ayuda a llegar a uno si lo necesitas.</p>
-    <div class="isnot">
-      <div class="is">
-        <h3>Es</h3>
-        <ul>
-          <li>Una conversación con un estudiante de años superiores, formado en escucha.</li>
-          <li>Un espacio para ordenar lo que sientes, sin que te juzguen.</li>
-          <li>Acompañado: los pares tienen supervisión del Departamento de Psicología y Salud Pública de la UCA.</li>
-          <li>Un puente: si hace falta, te conecta con la clínica de la UCA.</li>
-        </ul>
-      </div>
-      <div class="not">
-        <h3>No es</h3>
-        <ul>
-          <li>Terapia ni diagnóstico.</li>
-          <li>Un registro en tu expediente académico.</li>
-          <li>Un servicio de emergencias. Para eso está la línea 131.</li>
-          <li>Un compromiso: puedes ir una sola vez.</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-
-  <!-- Cómo funciona -->
-  <div class="sec" style="padding-top:0">
+  <!-- 2. Cómo funciona -->
+  <div class="sec" id="como">
     <h2>Cómo funciona</h2>
-    <p class="sub">Tres pasos, y en ninguno tienes que dar tu nombre.</p>
+    <p class="sub">Tres pasos. En ninguno tienes que dar tu nombre ni explicar por qué.</p>
     <ol class="steps">
-      <li><b>Respondes tres preguntas</b><span>Un asistente te ayuda a poner en palabras lo que sientes. Toma un minuto.</span></li>
-      <li><b>Te conectamos con tu par</b><span>Alguien de otra facultad, disponible en tu horario. Tú eliges si es virtual o presencial.</span></li>
-      <li><b>Conversas 20 a 30 minutos</b><span>Con una persona, no con la IA. Al final decides si quieres volver o hablar con un profesional.</span></li>
+      <li><b>Respondes tres preguntas</b><span>Para entender qué te pesa y con quién te gustaría hablar.</span></li>
+      <li><b>Eliges a tu par y tu horario</b><span>Alguien que entienda tu carrera, o de otra facultad si quieres más privacidad.</span></li>
+      <li><b>Conversas 20 a 30 minutos</b><span>Si necesitas más, la psicóloga supervisora te conecta con los profesionales de la UCA, con tu consentimiento.</span></li>
     </ol>
+    <p class="ia-note"><b>¿Y la IA?</b> Un asistente te orienta sobre cómo funciona el servicio. Nunca reemplaza la escucha ni da diagnósticos: la conversación siempre es con una persona.</p>
   </div>
 
-  <!-- IA conecta / personas escuchan -->
-  <div class="ai-band"><div class="sec">
-    <h2>La IA conecta. Las personas escuchan.</h2>
-    <div class="col"><b>Lo que hace el asistente</b>Te hace tres preguntas, te explica cómo funciona y te asigna un par disponible. Si nota señales de riesgo, te conecta de inmediato con la clínica y te muestra la línea 131.</div>
-    <div class="col"><b>Lo que hace tu par</b>Te escucha. Es un estudiante formado en escucha y supervisado por el Departamento de Psicología y Salud Pública. La IA no participa en la conversación.</div>
-  </div></div>
+  <!-- 3. Elige a tu par -->
+  <div class="sec" id="pares" style="padding-top:0">
+    <h2>Elige a tu par</h2>
+    <p class="sub">Estudiantes de años superiores que vivieron algo parecido y se capacitaron para escuchar.</p>
+    <div class="peers" id="peer-list"></div>
+    <div class="sup">
+      <div class="av">C</div>
+      <div><b style="color:var(--azul-osc)">Carmen · Psicóloga supervisora</b><br><span style="color:var(--gris);font-size:14px">Acompaña a los pares y recibe los casos que necesitan atención profesional.</span> <span class="todo rev">nombre de ejemplo</span></div>
+    </div>
+  </div>
 
-  <!-- Privacidad -->
+  <!-- 4. Privacidad y seguridad -->
+  <div class="sec" id="privacidad" style="padding-top:0">
+    <h2>Tu privacidad y tu seguridad</h2>
+    <p class="sub">La privacidad es nuestra base.</p>
+    <div class="safe">
+      <div><b>No tienes que dar tu nombre</b><span>Usa un alias. Solo pedimos un medio para confirmarte la cita.</span></div>
+      <div><b>La UCA solo ve datos agregados</b><span>Nunca quién eres ni lo que conversaste. <span class="todo rev">política de datos por confirmar</span></span></div>
+      <div><b>Supervisión profesional</b><span>Una psicóloga de la UCA acompaña a los pares y recibe los casos que necesitan más.</span></div>
+      <div><b>Líneas 131 y 132 siempre visibles</b><span>Ministerio de Salud: 131 para hablar con alguien ahora, 132 para una emergencia médica.</span></div>
+    </div>
+  </div>
+
+  <!-- 5. Preguntas frecuentes -->
   <div class="sec" style="padding-top:0">
-    <h2>Tu privacidad, en concreto</h2>
-    <p class="sub">Lo que te preocupa, resuelto con hechos, no con promesas generales.</p>
-    <div class="privacy">
-      <div><b>Sin nombre, si quieres</b><span>Usa un alias. Solo necesitamos un medio para confirmarte la cita.</span></div>
-      <div><b>Lejos de tu facultad</b><span>Puedes pedir que te asignen a alguien de otra facultad.</span></div>
-      <div><b>Queda entre ustedes</b><span>Lo que cuentas no se comparte con tus profesores ni con tu familia. La única excepción es si tu vida está en riesgo: en ese caso te ayudamos a buscar atención profesional.</span></div>
-      <div><b>Solo para medir, sin identificarte</b><span>Te preguntamos año y facultad para saber si el programa funciona, nunca para identificarte. <span class="todo">política de datos por confirmar con la UCA</span></span></div>
-    </div>
-  </div>
-
-  <!-- Red de apoyo -->
-  <div class="sec" id="red" style="padding-top:0">
-    <h2>Tu red de apoyo en la UCA</h2>
-    <p class="sub">Tu par es la puerta de entrada, pero no estás solo/a. Según lo que necesites, hay otras personas en la UCA que pueden acompañarte, y tu par te ayuda a llegar a ellas.</p>
-    <div class="red">
-      <div>
-        <h3>Par de escucha</h3>
-        <p>Para desahogarte u ordenar ideas con un estudiante que te entiende.</p>
-        <div class="tags"><span>Estrés y parciales</span><span>Pensar en dejar la carrera</span><span>Sentirse solo/a</span><span>Familia</span></div>
-        <span class="status live" id="red-next">Hay espacios esta semana</span>
-        <button class="act" onclick="openAssistant()">Empezar · 3 preguntas →</button>
-      </div>
-      <div style="--c:var(--azul-2)">
-        <h3>Tutorías de acompañamiento</h3>
-        <p>Para organizarte, mejorar tu método de estudio o manejar la carga académica.</p>
-        <div class="tags"><span>Carga académica</span><span>Método de estudio</span><span>Rendimiento</span></div>
-        <span class="status">Cómo pedirla: <span class="todo">por confirmar</span></span>
-      </div>
-      <div style="--c:var(--azul-medio)">
-        <h3>Un profe de confianza</h3>
-        <p>Muchos estudiantes tienen un profesor con quien se sienten en confianza. Tu par te ayuda a pensar cómo acercarte.</p>
-        <div class="tags"><span>Dudas de la carrera</span><span>Situaciones personales</span></div>
-        <span class="status">A través de tu par</span>
-      </div>
-      <div style="--c:var(--azul-osc)">
-        <h3>Clínica de Asistencia Psicológica</h3>
-        <p>Cuando necesitas atención profesional: consejería o intervención en crisis.</p>
-        <div class="tags"><span>Consejería</span><span>Intervención en crisis</span></div>
-        <span class="status">Horario y contacto: <span class="todo">por confirmar</span></span>
-      </div>
-      <div style="--c:var(--rojo)">
-        <h3>Urgencias</h3>
-        <p>Si estás en peligro o piensas en hacerte daño, no esperes una cita.</p>
-        <span class="status live">Línea 131 (Minsal)</span>
-        <a class="act" href="tel:131">Llamar al 131 →</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Equipo -->
-  <div class="sec" id="equipo" style="padding-top:0">
-    <h2>Conoce a quienes te acompañan</h2>
-    <p class="sub">Antes de agendar, mira quiénes son. Todos los pares están formados en escucha, y un equipo de psicólogos los supervisa y recibe a quienes necesitan atención profesional.</p>
-    <div class="tabs" role="tablist">
-      <button class="on" data-f="todos">Todos</button>
-      <button data-f="par">Pares de escucha</button>
-      <button data-f="pro">Psicólogos</button>
-    </div>
-    <div class="team" id="team"></div>
-  </div>
-
-  <!-- ================= AGENDA ================= -->
-  <div class="agenda-wrap" id="agenda"><div class="sec">
-    <h2>Prefiero elegir yo</h2>
-    <p class="sub">Si no quieres usar el asistente, elige aquí a tu par, el día y la hora. <button type="button" class="linkbtn" onclick="openAssistant()">O responde las 3 preguntas →</button></p>
-
-    <div class="booking">
-      <form id="f-book" novalidate>
-
-        <!-- 1. Sobre ti -->
-        <div class="step">
-          <h3><span class="n">1</span>Sobre ti</h3>
-          <span class="hint">Solo para medir el programa y, si quieres, no asignarte a alguien de tu facultad.</span>
-          <label class="q">¿En qué año estás?</label>
-          <div class="choices">
-            <label><input type="radio" name="anio" value="1.º" required>1.º</label>
-            <label><input type="radio" name="anio" value="2.º">2.º</label>
-            <label><input type="radio" name="anio" value="3.º">3.º</label>
-            <label><input type="radio" name="anio" value="4.º">4.º</label>
-            <label><input type="radio" name="anio" value="5.º+">5.º o más</label>
-          </div>
-          <label class="q" for="facultad">Facultad</label>
-          <select id="facultad" name="facultad" required>
-            <option value="">Elige una opción</option>
-            <option value="FIA">Ingeniería y Arquitectura</option>
-            <option value="FCSH">Ciencias Sociales y Humanidades</option>
-            <option value="FCEE">Ciencias Económicas y Empresariales</option>
-            <option value="otra">Otra (completar lista oficial)</option>
-            <option value="nd">Prefiero no decir</option>
-          </select>
-        </div>
-
-        <!-- 2. Con quién -->
-        <div class="step">
-          <h3><span class="n">2</span>¿Con quién quieres hablar?</h3>
-          <span class="hint">Todos los pares están formados y supervisados.</span>
-          <div class="who-mode">
-            <label><input type="radio" name="modo" value="cualquiera" checked><b>Con quien esté disponible</b><small>Más horarios, te asignamos a alguien</small></label>
-            <label><input type="radio" name="modo" value="elegir"><b>Quiero elegir</b><small>Ve los perfiles y escoge</small></label>
-          </div>
-          <label class="switch"><input type="checkbox" id="otraFac" checked>
-            <span><b>Prefiero alguien de otra facultad</b><small>Así es menos probable que se conozcan.</small></span>
-          </label>
-          <label class="q">¿Cómo prefieres conversar?</label>
-          <div class="choices">
-            <label><input type="radio" name="modalidad" value="ambas" checked>Me da igual</label>
-            <label><input type="radio" name="modalidad" value="virtual">Virtual</label>
-            <label><input type="radio" name="modalidad" value="presencial">Presencial</label>
-          </div>
-          <div class="peers" id="peers" hidden></div>
-        </div>
-
-        <!-- 3. Cuándo -->
-        <div class="step">
-          <h3><span class="n">3</span>¿Cuándo?</h3>
-          <span class="hint">Próximas dos semanas. Los horarios cambian según con quién y cómo quieras hablar.</span>
-          <div class="days" id="days"></div>
-          <div class="slots" id="slots"></div>
-          <p class="legend">V = virtual · P = presencial, en un espacio privado del campus <span class="todo">lugar por confirmar</span></p>
-        </div>
-
-        <!-- 4. Contacto -->
-        <div class="step">
-          <h3><span class="n">4</span>¿Cómo te confirmamos?</h3>
-          <span class="hint">Solo lo usamos para coordinar la cita.</span>
-          <label class="switch"><input type="checkbox" id="anon" name="anonimo">
-            <span><b>Quiero que sea anónimo</b><small>No te pedimos tu nombre. Puedes usar un alias y un correo que no te identifique.</small></span>
-          </label>
-          <div id="nameField">
-            <label class="q" for="nombre">¿Cómo te llamamos?</label>
-            <input type="text" id="nombre" name="nombre" autocomplete="given-name">
-          </div>
-          <div id="aliasField" hidden>
-            <label class="q" for="alias">Alias <small style="font-weight:400;color:var(--gris)">(opcional)</small></label>
-            <input type="text" id="alias" name="alias" placeholder="Ej. Luna">
-          </div>
-          <label class="q" for="contacto">Correo o WhatsApp</label>
-          <input type="text" id="contacto" name="contacto" required>
-          <label class="q" for="tema">¿Quieres adelantarle algo a tu par? <small style="font-weight:400;color:var(--gris)">(opcional)</small></label>
-          <textarea id="tema" name="tema" rows="3"></textarea>
-          <label class="switch" style="margin-top:14px"><input type="checkbox" id="consent" required>
-            <span>Entiendo que es una conversación de apoyo entre pares, no una consulta psicológica, y que si mi vida está en riesgo se buscará atención profesional.</span>
-          </label>
-        </div>
-      </form>
-
-      <!-- Resumen -->
-      <aside class="summary" aria-live="polite">
-        <h3>Tu conversación</h3>
-        <dl>
-          <dt>Con</dt><dd id="s-who">Quien esté disponible</dd>
-          <dt>Día</dt><dd id="s-day">—</dd>
-          <dt>Hora</dt><dd id="s-time">—</dd>
-          <dt>Cómo</dt><dd id="s-mod">—</dd>
-          <dt>Nombre</dt><dd id="s-name">—</dd>
-        </dl>
-        <button class="primary" id="confirmar" form="f-book" type="submit" disabled>Confirmar cita</button>
-        <p class="free" id="s-missing">Elige día y hora para continuar</p>
-      </aside>
-    </div>
-  </div></div>
-
-  <!-- FAQ -->
-  <div class="sec">
     <h2>Preguntas frecuentes</h2>
-    <details><summary>¿Cuánto cuesta?</summary><p>Nada. Es gratis para todos los estudiantes de la UCA.</p></details>
-    <details><summary>¿Quiénes son los pares?</summary><p>Estudiantes de años superiores que se formaron en escucha activa, confidencialidad y señales de alerta. Un equipo del Departamento de Psicología y Salud Pública los supervisa.</p></details>
-    <details><summary>¿Y si me toca alguien que conozco?</summary><p>Puedes pedir alguien de otra facultad o elegir tú mismo a tu par. Si al conectarte ves que lo conoces, puedes pedir el cambio sin dar explicaciones.</p></details>
-    <details><summary>¿Qué pasa si necesito más que una conversación?</summary><p>Tu par te explica cómo llegar a la Clínica de Asistencia Psicológica de la UCA y te acompaña en ese paso, si tú quieres.</p></details>
-    <details><summary>¿Puedo cancelar?</summary><p>Sí, respondiendo al mensaje de confirmación. No hay penalización.</p></details>
+    <details><summary>¿Es terapia?</summary><p>No. Es una conversación con un estudiante capacitado y un puente hacia los profesionales de la UCA si los necesitas. No hay diagnóstico ni tratamiento.</p></details>
+    <details><summary>¿Cuánto cuesta?</summary><p>Nada. Es gratis para los estudiantes de la UCA.</p></details>
+    <details><summary>¿Y si me toca alguien que conozco?</summary><p>Puedes elegir a alguien de otra facultad. Si al conectarte lo conoces, pides el cambio sin dar explicaciones.</p></details>
+    <details><summary>¿Qué hace la inteligencia artificial?</summary><p>Te orienta sobre cómo funciona el servicio. No escucha tu caso, no da consejos de salud y no reemplaza a tu par.</p></details>
+    <details><summary>¿Qué pasa si necesito más que una conversación?</summary><p>La psicóloga que supervisa a tu par te conecta con los profesionales de la UCA, siempre con tu consentimiento.</p></details>
   </div>
 
-  <!-- Quiero ser par -->
-  <div class="sec" style="padding-top:0">
-    <div class="join">
-      <div>
-        <h2>¿Quieres ser par?</h2>
-        <p class="sub" style="margin-bottom:12px">Si estás en años superiores y te gustaría acompañar a otros estudiantes, súmate a la red. Te formamos en escucha y en cómo derivar a tiempo, y te supervisa el Departamento de Psicología y Salud Pública.</p>
-        <p class="sub" style="margin:0">Reconocimiento para los pares (por ejemplo, horas sociales): <span class="todo">por confirmar con la UCA</span></p>
-      </div>
-      <form id="f-join">
-        <label class="q" for="j-nombre">Nombre</label><input type="text" id="j-nombre" required>
-        <label class="q" for="j-carrera">Carrera y año</label><input type="text" id="j-carrera" required>
-        <label class="q" for="j-contacto">Correo institucional</label><input type="text" id="j-contacto" required>
-        <button class="primary" type="submit">Me interesa</button>
-        <p id="j-ok" class="sub" hidden style="margin:10px 0 0">¡Gracias! Te escribiremos con la fecha de la próxima formación.</p>
-      </form>
-    </div>
-  </div>
-
-  <footer class="lp-foot"><div class="wrap">
-    <span><b>Urgencias:</b> línea 131 (Minsal) · Clínica de Asistencia Psicológica UCA <span class="todo">contacto por confirmar</span></span>
-    <span>UCA Contigo · Programa piloto de escucha entre pares, con supervisión del Departamento de Psicología y Salud Pública.</span>
+  <footer class="foot"><div class="in">
+    <span class="tag">Lo que te pesa, háblalo conmigo. UCA Contigo.</span>
+    <span>Nuestra visión: que pedir ayuda sea tan fácil como hablar con un compañero.</span>
+    <span class="lines"><span><b style="color:#fff">131</b> Hablar con alguien ahora</span><span><b style="color:#fff">132</b> Emergencia médica</span><span>Ministerio de Salud</span></span>
+    <details id="ser-par"><summary>¿Quieres ser par?</summary>
+      <p>Si estás en años superiores, te capacitamos en escucha y te supervisa el Departamento de Psicología y Salud Pública.</p>
+      <form id="f-join"><input type="text" placeholder="Nombre" required> <input type="text" placeholder="Carrera y año" required> <input type="text" placeholder="Correo institucional" required>
+      <button class="btn sm light" style="margin-top:10px">Me interesa</button><p id="j-ok" hidden>¡Gracias! Te escribiremos con la fecha de la próxima capacitación.</p></form>
+    </details>
   </div></footer>
 </section>
 
-<!-- ================= ASISTENTE ================= -->
-<section class="chat-panel" id="v-asistente" role="dialog" aria-label="Chat de UCA Contigo" hidden>
-  <div class="cp-head">
-    <div class="av">✦</div>
-    <div class="cp-title"><b>UCA Contigo</b><small>Asistente automático (simulado) · no es una persona</small></div>
-    <a class="cp-131" href="tel:131" title="Urgencias: línea 131">Urgencia · 131</a>
-    <button class="cp-close" aria-label="Cerrar chat" onclick="closeAssistant()">×</button>
-  </div>
-  <div class="thread" id="thread" aria-live="polite"></div>
-  <form class="compose" id="compose" hidden>
-    <input type="text" id="free" placeholder="Escribe con tus palabras (opcional)" autocomplete="off">
-    <button type="submit">Enviar</button>
-  </form>
-</section>
+<!-- ============ PASOS 2 A 4 · RECORRIDO ============ -->
+<section class="view" id="v-flow">
+  <div class="bar"><div class="in">
+    <button class="unit" onclick="go('v-landing')" aria-label="Volver a UCA Contigo"><span class="logo-slot sm">Logo</span>UCA Contigo</button>
+    <span class="lines"><span><b>131</b> hablar ahora</span><span><b>132</b> emergencia</span></span>
+  </div></div>
+  <ol class="prog" aria-label="Pasos de la demo"></ol>
 
-<!-- Globito fijo para abrir el chat -->
-<button class="fab" id="fab" aria-label="Abrir el chat de UCA Contigo" aria-expanded="false" onclick="toggleAssistant()">
-  <span class="fab-ic">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#00457C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>
-    <span class="x" aria-hidden="true">×</span>
-  </span>
-  <span class="fab-txt">¿Hablamos?</span>
-</button>
-
-<!-- ================= CONFIRMACIÓN ================= -->
-<section class="view" id="v-ok">
-  <div class="flow">
-    <div class="ok">✓</div>
-    <h1>Listo, tu conversación está agendada</h1>
-    <p class="lead">Ya diste el paso más difícil.</p>
-    <div class="ticket"><dl id="ticket"></dl></div>
-    <p class="lead" id="ok-next"></p>
-    <div class="ticket">
-      <b style="color:var(--par-osc)">Tu red de apoyo en la UCA</b>
-      <ul style="margin:8px 0 0;padding-left:18px;color:var(--gris)">
-        <li><b style="color:var(--tinta)">Tu par</b>, para escucharte.</li>
-        <li><b style="color:var(--tinta)">Tutorías de acompañamiento</b>, si lo que pesa es la carga académica.</li>
-        <li><b style="color:var(--tinta)">Clínica de Asistencia Psicológica</b>, si necesitas atención profesional. Tu par te acompaña a llegar.</li>
-      </ul>
+  <!-- 2a · Tres preguntas -->
+  <div class="flow" id="f-preguntas">
+    <h1>Tres preguntas</h1>
+    <p class="sub">Para entender qué te pesa y con quién te gustaría hablar. No hay respuestas incorrectas.</p>
+    <div class="q"><b>1 · ¿Qué es lo que más te está pesando?</b><div class="chips" data-q="temas" data-multi></div></div>
+    <div class="q"><b>2 · ¿Cuánto te está afectando en tu día a día?</b><div class="chips" data-q="nivel"></div></div>
+    <div class="q" id="q-seguridad" hidden><b>Te hago una pregunta directa, porque es importante: ¿en estos días has pensado en hacerte daño o en no seguir viviendo?</b><div class="chips" data-q="seguridad"></div></div>
+    <div class="q"><b>3 · ¿Qué te ayudaría más ahora?</b><div class="chips" data-q="ayuda"></div></div>
+    <div class="q"><label class="switch"><input type="checkbox" id="anon" checked><span><b style="color:var(--azul-osc)">No mostrar mi nombre</b><small>Tu par solo verá un alias.</small></span></label></div>
+    <div class="actions">
+      <button class="link demo-fill" onclick="demoFill()">Usar respuestas de ejemplo (demo)</button>
+      <button class="btn" id="to-pares" disabled onclick="toPares()">Ver pares →</button>
     </div>
-    <p class="lead">Si antes de la cita te sientes en peligro, no esperes: llama a la <b>línea 131</b>.</p>
-    <button class="primary" onclick="show('v-encuesta')">Simular: encuesta después de la conversación →</button>
-    <p style="text-align:center"><button class="linkbtn" onclick="show('v-home')">Volver al inicio</button></p>
   </div>
-</section>
 
-<!-- ================= ENCUESTA POST-CONVERSACIÓN ================= -->
-<section class="view" id="v-encuesta">
-  <div class="flow">
+  <!-- 2b · Elige a tu par -->
+  <div class="flow" id="f-pares" hidden>
+    <h1>Elige a tu par</h1>
+    <p class="sub">Puedes hablar con alguien que entienda tu carrera, o con alguien de otra facultad si quieres más privacidad.</p>
+    <div class="q"><label class="l" for="fac" style="margin-top:0">¿De qué facultad eres?</label>
+      <select id="fac"><option value="FIA">Ingeniería y Arquitectura</option><option value="FCSH">Ciencias Sociales y Humanidades</option><option value="FCEE">Ciencias Económicas y Empresariales</option><option value="nd">Otra / prefiero no decir</option></select>
+      <span class="todo rev">completar con la lista oficial de facultades</span>
+    </div>
+    <div class="lanes" id="lanes"></div>
+    <button class="link" id="more-peers" onclick="showAllPeers()">Ver todos los pares</button>
+    <div class="peers" id="all-peers" hidden style="margin-top:10px"></div>
+    <div class="actions"><button class="link" onclick="show('f-preguntas')">← Volver</button><button class="btn" id="to-horario" disabled onclick="toHorario()">Elegir horario →</button></div>
+  </div>
+
+  <!-- 2c · Horario y confirmación -->
+  <div class="flow" id="f-horario" hidden>
+    <h1>Tu horario</h1>
+    <p class="sub" id="h-sub">20 a 30 minutos, cuando te quede bien.</p>
+    <div class="q"><b>¿Cómo prefieres hablar?</b><div class="chips" data-q="modalidad"></div></div>
+    <div class="q"><b>¿Qué día?</b><div class="days" id="days"></div><div class="slots" id="slots"></div>
+      <p class="rev" style="font-size:13px;color:var(--gris);margin:10px 0 0">Presencial: <span class="todo">lugar por confirmar</span></p></div>
+    <div class="q">
+      <label class="l" for="alias" style="margin-top:0">Alias <small style="font-weight:400;color:var(--gris)">(opcional)</small></label><input type="text" id="alias" placeholder="Ej. Luna">
+      <label class="l" for="contacto">¿Dónde te confirmamos? <small style="font-weight:400;color:var(--gris)">Correo o WhatsApp, solo para coordinar</small></label><input type="text" id="contacto">
+      <label class="switch" style="margin-top:14px"><input type="checkbox" id="consent"><span>Entiendo que es una conversación de apoyo entre pares, no una consulta psicológica, y que si mi vida está en riesgo se buscará atención profesional.</span></label>
+    </div>
+    <div class="actions"><button class="link" onclick="show('f-pares')">← Volver</button><button class="btn" id="confirm" disabled onclick="confirmar()">Agendar mi escucha</button></div>
+  </div>
+
+  <!-- 3 · Conversa con tu par -->
+  <div class="flow" id="f-cita" hidden>
+    <div class="done-ok">✓</div>
+    <h1>Listo: ya diste el paso más difícil</h1>
+    <p class="sub" id="cita-sub"></p>
+    <div class="ticket" id="ticket"></div>
+    <div class="seal" style="margin-bottom:14px">✓ Confidencial · Puedes cancelar o cambiar la cita cuando quieras.</div>
+    <div class="actions"><span style="font-size:14px;color:var(--gris)">En la demo, simula que la conversación ya ocurrió.</span><button class="btn" onclick="toSeguimiento()">Entrar a la conversación →</button></div>
+  </div>
+
+  <!-- 4 · Derivación segura -->
+  <div class="flow" id="f-seguimiento" hidden>
     <h1>¿Cómo te fue?</h1>
-    <p class="lead">Son tres preguntas y nos ayudan a saber si esto sirve.</p>
-    <form id="f-enc">
-      <div class="field">
-        <label class="q">¿Qué tan útil te resultó la conversación? <small style="font-weight:400;color:var(--gris)">1 = nada útil · 5 = muy útil</small></label>
-        <div class="choices scale">
-          <label><input type="radio" name="valor" value="1" required>1</label>
-          <label><input type="radio" name="valor" value="2">2</label>
-          <label><input type="radio" name="valor" value="3">3</label>
-          <label><input type="radio" name="valor" value="4">4</label>
-          <label><input type="radio" name="valor" value="5">5</label>
-        </div>
-      </div>
-      <div class="field">
-        <label class="q">¿Te sentiste escuchado/a sin que te juzgaran?</label>
-        <div class="choices">
-          <label><input type="radio" name="escuchado" value="si" required>Sí</label>
-          <label><input type="radio" name="escuchado" value="parcial">En parte</label>
-          <label><input type="radio" name="escuchado" value="no">No</label>
-        </div>
-      </div>
-      <div class="field">
-        <label class="q">¿Volverías a usarlo o se lo recomendarías a alguien?</label>
-        <div class="choices">
-          <label><input type="radio" name="volveria" value="si" required>Sí</label>
-          <label><input type="radio" name="volveria" value="talvez">Tal vez</label>
-          <label><input type="radio" name="volveria" value="no">No</label>
-        </div>
-      </div>
-      <button class="primary" type="submit">Enviar</button>
-    </form>
+    <p class="sub">Tres preguntas rápidas. Nos ayudan a saber si esto sirve.</p>
+    <div class="q"><b>¿Qué tan útil te resultó la conversación? <small style="font-weight:400;color:var(--gris)">1 = nada · 5 = mucho</small></b><div class="chips scale" data-q="util"></div></div>
+    <div class="q"><b>¿Te sentiste escuchado/a sin que te juzgaran?</b><div class="chips" data-q="escuchado"></div></div>
+    <div class="q"><b>¿Volverías a usarlo o se lo recomendarías a alguien?</b><div class="chips" data-q="volveria"></div></div>
+    <div class="q" style="border-color:var(--azul)">
+      <b>Tu par cree que te puede servir hablar con un profesional</b>
+      <p style="margin:0 0 12px;color:var(--gris)">La psicóloga que supervisa a tu par te conecta con los profesionales de la UCA. Solo si tú quieres.</p>
+      <div class="chips" data-q="derivar"></div>
+      <p id="der-ok" class="seal" hidden style="margin-top:12px">✓ Listo. La psicóloga supervisora te escribirá para coordinar. <span class="todo rev">tiempo de respuesta por confirmar</span></p>
+    </div>
+    <div class="help"><b>¿Es una urgencia?</b> No esperes: llama ahora.<div class="call"><a href="tel:131">131 · Hablar con alguien ahora</a><a class="alt" href="tel:132">132 · Emergencia médica</a></div><small style="display:block;margin-top:8px;color:var(--gris)">Líneas del Ministerio de Salud</small></div>
+    <div class="actions"><span></span><button class="btn" id="fin" onclick="terminar()">Terminar</button></div>
+  </div>
+
+  <!-- Señal de riesgo -->
+  <div class="flow" id="f-riesgo" hidden>
+    <h1>Gracias por decírmelo</h1>
+    <p class="sub">Lo que sientes importa, y merece atención hoy, no en una cita. Hay personas preparadas para ayudarte ahora mismo.</p>
+    <div class="help" style="margin-bottom:14px"><b>Llama ahora</b><div class="call"><a href="tel:131">131 · Hablar con alguien ahora</a><a class="alt" href="tel:132">132 · Emergencia médica</a></div><small style="display:block;margin-top:8px;color:var(--gris)">Líneas del Ministerio de Salud</small></div>
+    <div class="q"><b>¿Quieres que un profesional de la UCA te contacte?</b>
+      <label class="l" for="r-contacto">Correo o WhatsApp</label><input type="text" id="r-contacto">
+      <button class="btn sm" style="margin-top:12px" onclick="riesgoContacto()">Sí, que me contacten</button>
+      <p id="r-ok" class="seal" hidden style="margin-top:12px">✓ Listo. Mientras tanto, si te sientes en peligro, llama al 131. <span class="todo rev">tiempo de respuesta por confirmar</span></p>
+    </div>
+    <div class="actions"><button class="link" onclick="go('v-landing')">Volver a UCA Contigo</button></div>
   </div>
 </section>
 
-<!-- ================= PANEL DE FACILITADOR ================= -->
-<button class="fac-btn" onclick="document.getElementById('fac').classList.toggle('on')">Métricas de la sesión</button>
-<aside class="fac" id="fac" aria-label="Panel de facilitador">
-  <h4>Embudo (esta sesión de prueba)</h4>
+<!-- ============ ASISTENTE (orienta, no escucha) ============ -->
+<button class="fab" id="fab" aria-expanded="false" aria-controls="panel" onclick="togglePanel()"><span class="fab-ic" aria-hidden="true">?</span><span>¿Cómo funciona?</span></button>
+<section class="panel" id="panel" role="dialog" aria-label="Asistente de UCA Contigo" hidden>
+  <div class="panel-h"><div><b>Asistente de UCA Contigo</b><small>Automático (simulado) · te orienta, no da diagnósticos</small></div><button aria-label="Cerrar" onclick="togglePanel(false)">×</button></div>
+  <div class="thread" id="thread" aria-live="polite"></div>
+  <form class="compose" id="compose"><input type="text" id="free" placeholder="Escribe tu pregunta" autocomplete="off"><button>Enviar</button></form>
+</section>
+
+<!-- ============ MODO REVISIÓN ============ -->
+<button class="mode" id="mode" onclick="toggleReview()">Modo revisión</button>
+<aside class="fac rev" aria-label="Métricas de la sesión">
+  <h4>Métricas del piloto (esta sesión)</h4>
   <table>
     <tr><td>Banner visto</td><td id="m-vista">0</td></tr>
     <tr><td>Clic en banner</td><td id="m-clic">0</td></tr>
-    <tr><td>Abrió el asistente</td><td id="m-asistente">0</td></tr>
-    <tr><td>· desde el globito</td><td id="m-globo">0</td></tr>
-    <tr><td>Respondió las 3 preguntas</td><td id="m-preguntas">0</td></tr>
-    <tr><td>Llegó a "elegir yo"</td><td id="m-agenda">0</td></tr>
-    <tr><td>Empezó a agendar (manual)</td><td id="m-inicio">0</td></tr>
-    <tr><td>Cita confirmada</td><td id="m-envio">0</td></tr>
-    <tr><td>Interés (clic / visto)</td><td id="m-int">–</td></tr>
-    <tr><td>Conversión (cita / clic)</td><td id="m-conv">–</td></tr>
-    <tr class="sep"><td colspan="2">Seguridad</td></tr>
-    <tr><td>Señal de riesgo detectada</td><td id="m-riesgo">0</td></tr>
-    <tr><td>Pidió contacto de la clínica</td><td id="m-derivacion">0</td></tr>
-    <tr class="sep"><td colspan="2">Cómo agendan</td></tr>
-    <tr><td>Con el asistente</td><td id="m-viaIA">0</td></tr>
-    <tr><td>Aceptó el primer par sugerido</td><td id="m-acepta">0</td></tr>
-    <tr><td>Agendó desde un perfil</td><td id="m-desdePerfil">0</td></tr>
-    <tr><td>Anónimas</td><td id="m-anon">0</td></tr>
-    <tr><td>Eligieron par</td><td id="m-elige">0</td></tr>
-    <tr><td>Pidieron otra facultad</td><td id="m-otra">0</td></tr>
-    <tr><td>Primer año</td><td id="m-primero">0</td></tr>
-    <tr class="sep"><td colspan="2">Oferta de pares</td></tr>
+    <tr><td>Empezó la solicitud</td><td id="m-inicio">0</td></tr>
+    <tr><td><b>Solicitudes</b> (cita agendada)</td><td id="m-solicitud">0</td></tr>
+    <tr><td><b>Escuchas completadas</b></td><td id="m-escucha">0</td></tr>
+    <tr><td><b>Calidad</b>: escuchado sin juicio</td><td id="m-calidad">0</td></tr>
+    <tr><td><b>Derivaciones</b> aceptadas</td><td id="m-derivacion">0</td></tr>
+    <tr class="sep"><td colspan="2">Cómo eligen y seguridad</td></tr>
+    <tr><td>Par de su facultad</td><td id="m-misma">0</td></tr>
+    <tr><td>Par de otra facultad</td><td id="m-otra">0</td></tr>
+    <tr><td>Sin nombre</td><td id="m-anon">0</td></tr>
+    <tr><td>Señal de riesgo</td><td id="m-riesgo">0</td></tr>
+    <tr><td>Preguntas al asistente</td><td id="m-asistente">0</td></tr>
     <tr><td>Quieren ser par</td><td id="m-quierePar">0</td></tr>
   </table>
-  <h4>Registro</h4>
   <div class="log" id="log"></div>
-  <div class="row"><button onclick="resetM()">Reiniciar</button><button onclick="show('v-home')">Ir al inicio</button></div>
+  <button onclick="resetM()">Reiniciar</button>
 </aside>
 
 <script>
-  // ---------- Navegación ----------
-  function show(id){
-    document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===id));
-    window.scrollTo(0,0);
-    if(id==='v-home') set(PAR);
-  }
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-  // ---------- Métricas simuladas ----------
-  const M={vista:0,clic:0,asistente:0,preguntas:0,agenda:0,inicio:0,envio:0,riesgo:0,derivacion:0,viaIA:0,acepta:0,anon:0,elige:0,otra:0,primero:0,quierePar:0,desdePerfil:0,globo:0};
-  const SUB=['anon','elige','otra','primero','viaIA','acepta','desdePerfil','globo'];
-  function log(t){document.getElementById('log').insertAdjacentHTML('afterbegin',`<div>${new Date().toLocaleTimeString('es',{hour12:false})} · ${t}</div>`)}
-  function track(k,detail){
-    M[k]++;
-    document.getElementById('m-'+k).textContent=M[k];
-    document.getElementById('m-int').textContent=M.vista?Math.round(M.clic/M.vista*100)+'%':'–';
-    document.getElementById('m-conv').textContent=M.clic?Math.round(M.envio/M.clic*100)+'%':'–';
-    if(!SUB.includes(k)) log(k+(detail?' · '+detail:''));
-  }
-  function resetM(){
-    Object.keys(M).forEach(k=>{M[k]=0;document.getElementById('m-'+k).textContent=0});
-    document.getElementById('m-int').textContent='–';document.getElementById('m-conv').textContent='–';
-    document.getElementById('log').innerHTML='';
-  }
+  // ---------- Métricas: las cuatro del pitch + embudo ----------
+  const M={vista:0,clic:0,inicio:0,solicitud:0,escucha:0,calidad:0,derivacion:0,misma:0,otra:0,anon:0,riesgo:0,asistente:0,quierePar:0};
+  function log(t){$('#log').insertAdjacentHTML('afterbegin',`<div>${new Date().toLocaleTimeString('es',{hour12:false})} · ${esc(t)}</div>`)}
+  function track(k,d){M[k]++;$('#m-'+k).textContent=M[k];log(k+(d?' · '+d:''))}
+  function resetM(){for(const k in M){M[k]=0;$('#m-'+k).textContent=0}$('#log').innerHTML=''}
+  function toggleReview(){const on=document.body.classList.toggle('review');$('#mode').textContent=on?'Modo demo':'Modo revisión'}
 
-  // ---------- Carrusel ----------
-  const slides=[...document.querySelectorAll('.slide')];
-  const PAR=slides.findIndex(s=>s.id==='banner-par');
-  const dots=document.getElementById('dots');
-  // Sin avance automático: UCA Contigo es el banner principal y solo cambia con las flechas o los puntos
-  let cur=0;
-  slides.forEach((_,i)=>{const b=document.createElement('button');b.setAttribute('aria-label','Banner '+(i+1));b.onclick=()=>set(i);dots.appendChild(b)});
-  function set(i){
-    cur=(i+slides.length)%slides.length;
-    slides.forEach((s,j)=>s.classList.toggle('on',j===cur));
-    [...dots.children].forEach((d,j)=>d.classList.toggle('on',j===cur));
-    if(cur===PAR&&document.getElementById('v-home').classList.contains('on')) track('vista');
-  }
-  function go(d){set(cur+d)}
-  set(PAR);
+  // ---------- Navegación y progreso (mismos 4 pasos que las diapositivas) ----------
+  const STEPS=['Necesita ayuda','Solicita escucha','Conversa con un par','Derivación segura'];
+  function setProg(n){$$('.prog').forEach(ol=>{ol.innerHTML=STEPS.map((s,i)=>`<li class="${i===n?'on':i<n?'done':''}"${i===n?' aria-current="step"':''}><b>${i+1}</b>${s}</li>`).join('')})}
+  function go(id){$$('.view').forEach(v=>v.classList.toggle('on',v.id===id));scrollTo(0,0);if(id==='v-landing')setProg(0);if(id==='v-home')setSlide(0)}
+  const FLOWSTEP={'f-preguntas':1,'f-pares':1,'f-horario':1,'f-cita':2,'f-seguimiento':3,'f-riesgo':3};
+  function show(id){go('v-flow');$$('#v-flow .flow').forEach(f=>f.hidden=f.id!==id);setProg(FLOWSTEP[id]);scrollTo(0,0)}
 
-  const banner=document.getElementById('banner-par');
-  function openLanding(){track('clic');show('v-landing')}
-  banner.addEventListener('click',openLanding);
-  banner.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openLanding()}});
-
-  // Llegó a la sección de agenda (una vez por visita a la landing)
-  let seenAgenda=false;
-  new IntersectionObserver(es=>{es.forEach(e=>{
-    if(e.isIntersecting&&!seenAgenda&&document.getElementById('v-landing').classList.contains('on')){seenAgenda=true;track('agenda')}
-  })},{threshold:.15}).observe(document.getElementById('agenda'));
+  // ---------- Carrusel fijo: UCA Contigo es el banner principal ----------
+  const slides=$$('.slide');let cur=0;
+  slides.forEach((_,i)=>{const b=document.createElement('button');b.setAttribute('aria-label','Banner '+(i+1));b.onclick=()=>setSlide(i);$('#dots').appendChild(b)});
+  function setSlide(i){cur=(i+slides.length)%slides.length;slides.forEach((s,j)=>s.classList.toggle('on',j===cur));$$('#dots button').forEach((d,j)=>d.classList.toggle('on',j===cur));if(cur===0&&$('#v-home').classList.contains('on'))track('vista')}
+  function slide(d){setSlide(cur+d)}
+  setSlide(0);
+  const openLanding=()=>{track('clic');go('v-landing')};
+  $('#banner').onclick=openLanding;
+  $('#banner').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openLanding()}};
 
   // ---------- Pares de ejemplo ----------
-  // dias: 1=lunes … 5=viernes · v/p = virtual/presencial
-  // claves = opciones de la pregunta 1 del asistente con las que cada par tiene más experiencia
+  // claves = opciones de la pregunta 1 con las que cada par tiene más experiencia · dias 1-5 = lunes-viernes · v/p = virtual/presencial
   const PEERS=[
-    {id:'daniel',bio:'En primer año pensé en dejar la carrera. Hablarlo con alguien me ayudó a quedarme.',nombre:'Daniel',anio:'4.º',carrera:'Economía',fac:'FCEE',color:'#00457C',temas:['Parciales','Pensar en dejar la carrera'],
-      claves:['Parciales y carga académica','Pensar en dejar la carrera'],
-      slots:{1:[['12:30','vp'],['19:00','v']],2:[['19:00','v'],['19:30','v']],3:[['12:30','vp']],4:[['19:00','v'],['19:30','v']]}},
-    {id:'sofia',bio:'Me gusta escuchar sin apurar a nadie. Aquí no hay respuestas correctas.',nombre:'Sofía',anio:'4.º',carrera:'Psicología',fac:'FCSH',color:'#2D3A8C',temas:['Adaptación a la U','Parciales'],
-      claves:['Parciales y carga académica','Sentirme solo/a','No sé ponerlo en palabras'],
-      slots:{1:[['12:00','vp'],['12:30','vp']],3:[['12:00','vp'],['17:30','v']],5:[['10:00','p']]}},
-    {id:'diego',bio:'Sé lo que es estudiar con la presión de la casa encima.',nombre:'Diego',anio:'3.º',carrera:'Ing. Industrial',fac:'FIA',color:'#6C8CBB',temas:['Carga académica','Presión familiar'],
-      claves:['Parciales y carga académica','Familia'],
-      slots:{2:[['17:30','v'],['18:00','v'],['18:30','v']],4:[['18:00','v'],['19:00','v']]}},
-    {id:'fernanda',bio:'Trabajo y estudio. Si te cuesta que todo cuadre, te entiendo.',nombre:'Fernanda',anio:'5.º',carrera:'Administración de Empresas',fac:'FCEE',color:'#4A5A7A',temas:['Trabajar y estudiar','Dinero'],
-      claves:['Dinero','Pensar en dejar la carrera'],
-      slots:{1:[['7:00','p']],2:[['12:00','p'],['12:30','p']],4:[['12:00','p']]}},
-    {id:'luis',bio:'El primer año puede sentirse muy solo. No tiene que ser así.',nombre:'Luis',anio:'4.º',carrera:'Comunicación Social',fac:'FCSH',color:'#3D5BA9',temas:['Sentirse solo','Rupturas'],
-      claves:['Sentirme solo/a','Una relación'],
-      slots:{3:[['18:00','v'],['18:30','v']],5:[['17:00','v'],['17:30','v']]}},
-    {id:'marcela',bio:'Los exámenes me quitaban el sueño. Hoy sé que hablarlo ayuda.',nombre:'Marcela',anio:'3.º',carrera:'Arquitectura',fac:'FIA',color:'#1F3A66',temas:['Ansiedad en exámenes','Dormir mal'],
-      claves:['Parciales y carga académica','No sé ponerlo en palabras'],
-      slots:{2:[['13:00','vp']],3:[['13:00','vp'],['13:30','vp']],5:[['12:00','vp']]}},
-  ];
-
-  const $=s=>document.querySelector(s);
-  const form=$('#f-book');
-  const S={peer:null,day:null,time:null,assigned:null};
-  const fmtDay=d=>d.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});
-
-  // Próximos 10 días hábiles
-  const DAYS=[];
-  for(let d=new Date(),n=0;n<10;){d.setDate(d.getDate()+1);if(d.getDay()>0&&d.getDay()<6){DAYS.push(new Date(d));n++}}
-
-  function val(name){return (form.querySelector(`[name=${name}]:checked`)||{}).value}
-  function eligiblePeers(){
-    const fac=$('#facultad').value, otra=$('#otraFac').checked, mod=val('modalidad');
-    return PEERS.filter(p=>{
-      if(otra&&['FIA','FCSH','FCEE'].includes(fac)&&p.fac===fac) return false;
-      if(mod==='virtual'&&!Object.values(p.slots).flat().some(s=>s[1].includes('v'))) return false;
-      if(mod==='presencial'&&!Object.values(p.slots).flat().some(s=>s[1].includes('p'))) return false;
-      return true;
-    });
-  }
-  function slotsFor(date){
-    const mod=val('modalidad'), dow=date.getDay();
-    const pool=val('modo')==='elegir'?(S.peer?eligiblePeers().filter(p=>p.id===S.peer):[]):eligiblePeers();
-    const map={};
-    pool.forEach(p=>(p.slots[dow]||[]).forEach(([t,m])=>{
-      if(mod==='virtual'&&!m.includes('v'))return;
-      if(mod==='presencial'&&!m.includes('p'))return;
-      (map[t]=map[t]||{t,m:'',peers:[]});
-      m.split('').forEach(c=>{if(!map[t].m.includes(c))map[t].m+=c});
-      map[t].peers.push(p);
-    }));
-    const toMin=t=>{const[h,m]=t.split(':');return +h*60+ +m};
-    return Object.values(map).sort((a,b)=>toMin(a.t)-toMin(b.t));
-  }
-
-  function renderPeers(){
-    const box=$('#peers'), elegir=val('modo')==='elegir';
-    box.hidden=!elegir;
-    if(!elegir){S.peer=null;return}
-    const list=eligiblePeers();
-    if(S.peer&&!list.some(p=>p.id===S.peer)) S.peer=null;
-    box.innerHTML=list.length?list.map(p=>{
-      const mods=new Set(Object.values(p.slots).flat().map(s=>s[1]).join('').split(''));
-      const modTxt=[mods.has('v')&&'Virtual',mods.has('p')&&'Presencial'].filter(Boolean).join(' y ');
-      return `<button type="button" class="peer${S.peer===p.id?' sel':''}" data-id="${p.id}" aria-pressed="${S.peer===p.id}">
-        <div class="top"><div class="av" style="background:${p.color}">${p.nombre[0]}</div>
-        <div><b>${p.nombre}</b><small>${p.anio} año · ${p.carrera}</small></div></div>
-        <small>Le han hablado mucho de:</small>
-        <div class="tags">${p.temas.map(t=>`<span>${t}</span>`).join('')}</div>
-        <span class="mod">${modTxt}</span>${nextLabel(p)}</button>`}).join('')
-      :'<div class="empty">No hay pares que cumplan estos filtros. Prueba con “Me da igual” en la modalidad.</div>';
-    box.querySelectorAll('.peer').forEach(b=>b.onclick=()=>{S.peer=b.dataset.id;S.time=null;renderAll()});
-  }
-
-  function renderDays(){
-    const box=$('#days');
-    box.innerHTML=DAYS.map((d,i)=>{
-      const has=slotsFor(d).length>0;
-      return `<button type="button" class="day${S.day===i?' sel':''}" data-i="${i}" ${has?'':'disabled'}>
-        <small>${d.toLocaleDateString('es',{weekday:'short'})}</small><b>${d.getDate()}</b>
-        <small>${d.toLocaleDateString('es',{month:'short'})}</small></button>`}).join('');
-    if(S.day!==null&&!slotsFor(DAYS[S.day]).length){S.day=null;S.time=null}
-    box.querySelectorAll('.day').forEach(b=>b.onclick=()=>{S.day=+b.dataset.i;S.time=null;renderAll()});
-  }
-
-  function renderSlots(){
-    const box=$('#slots');
-    if(val('modo')==='elegir'&&!S.peer){box.innerHTML='<div class="empty" style="grid-column:1/-1">Primero elige a tu par.</div>';return}
-    if(S.day===null){box.innerHTML='<div class="empty" style="grid-column:1/-1">Elige un día para ver los horarios.</div>';return}
-    const list=slotsFor(DAYS[S.day]);
-    if(S.time&&!list.some(s=>s.t===S.time)) S.time=null;
-    box.innerHTML=list.map(s=>`<button type="button" class="slot${S.time===s.t?' sel':''}" data-t="${s.t}">${s.t}<small>${s.m.toUpperCase().split('').join(' · ')}</small></button>`).join('');
-    box.querySelectorAll('.slot').forEach(b=>b.onclick=()=>{S.time=b.dataset.t;renderAll()});
-  }
-
-  function renderSummary(){
-    const anon=$('#anon').checked;
-    const p=PEERS.find(x=>x.id===S.peer);
-    $('#s-who').textContent=p?`${p.nombre} · ${p.carrera}`:'Quien esté disponible';
-    $('#s-day').textContent=S.day!==null?fmtDay(DAYS[S.day]):'—';
-    $('#s-time').textContent=S.time?S.time+' · 20–30 min':'—';
-    const mod=val('modalidad');
-    $('#s-mod').textContent={virtual:'Virtual',presencial:'Presencial',ambas:'Te preguntamos al confirmar'}[mod];
-    $('#s-name').textContent=anon?($('#alias').value.trim()||'Anónimo'):($('#nombre').value.trim()||'—');
-    const missing=[];
-    if(!val('anio')||!$('#facultad').value) missing.push('año y facultad');
-    if(val('modo')==='elegir'&&!S.peer) missing.push('tu par');
-    if(!S.time) missing.push('día y hora');
-    if(!$('#contacto').value.trim()) missing.push('un contacto');
-    if(!$('#consent').checked) missing.push('aceptar las condiciones');
-    $('#confirmar').disabled=missing.length>0;
-    $('#s-missing').textContent=missing.length?'Falta: '+missing.join(', '):'Es gratis y puedes cancelar cuando quieras.';
-  }
-
-  function renderAll(){renderPeers();renderDays();renderSlots();renderSummary()}
-
-  let started=false;
-  form.addEventListener('input',()=>{if(!started){started=true;track('inicio')}renderAll()});
-  form.addEventListener('click',e=>{if(!started&&e.target.closest('button,label')){started=true;track('inicio')}});
-  $('#anon').addEventListener('change',e=>{
-    $('#nameField').hidden=e.target.checked;$('#aliasField').hidden=!e.target.checked;
-    if(e.target.checked) $('#nombre').value=''; else $('#alias').value='';
-    renderSummary();
-  });
-
-  form.addEventListener('submit',e=>{
-    e.preventDefault();
-    if($('#confirmar').disabled) return;
-    const slot=slotsFor(DAYS[S.day]).find(s=>s.t===S.time);
-    const peer=PEERS.find(p=>p.id===S.peer)||slot.peers[0];
-    const anon=$('#anon').checked, mod=val('modalidad');
-    const modFinal=mod==='ambas'?(slot.m.includes('v')?'Virtual (o presencial si lo prefieres)':'Presencial'):(mod==='virtual'?'Virtual':'Presencial');
-    finishBooking({peer,date:DAYS[S.day],time:S.time,mod:modFinal,
-      name:anon?($('#alias').value.trim()||'Anónimo'):$('#nombre').value.trim()||'—',
-      contacto:$('#contacto').value.trim(),anio:val('anio'),anon,via:val('modo'),otra:$('#otraFac').checked});
-    if(val('modo')==='elegir') track('elige');
-
-    form.reset();Object.assign(S,{peer:null,day:null,time:null});started=false;seenAgenda=false;
-    $('#nameField').hidden=false;$('#aliasField').hidden=true;$('#otraFac').checked=true;
-    renderAll();
-  });
-
-  // Confirmación común a los dos caminos (asistente y "elegir yo")
-  function finishBooking(b){
-    $('#ticket').innerHTML=`
-      <dt>Con</dt><dd>${b.peer.nombre} · ${b.peer.anio} año, ${b.peer.carrera}</dd>
-      <dt>Cuándo</dt><dd>${fmtDay(b.date)}, ${b.time}</dd>
-      <dt>Duración</dt><dd>20 a 30 minutos</dd>
-      <dt>Cómo</dt><dd>${b.mod}</dd>
-      <dt>A nombre de</dt><dd>${esc(b.name)}</dd>`;
-    $('#ok-next').textContent=`${b.peer.nombre} te escribirá a ${b.contacto} para confirmar${b.mod.startsWith('Virtual')?' y enviarte el enlace':' y decirte el lugar'}. Si necesitas cancelar o cambiar, responde a ese mensaje.`;
-    track('envio',`año ${b.anio} · ${b.via} · ${b.anon?'anónimo':'con nombre'} · ${b.peer.nombre}`);
-    if(b.anon) track('anon');
-    if(b.otra) track('otra');
-    if(b.anio==='1.º') track('primero');
-    if(!panel.hidden||th.childElementCount){flow++;th.innerHTML='';compose.hidden=true;closeAssistant()}
-    show('v-ok');
-  }
-  function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-
-  // ---------- Disponibilidad visible y red de apoyo ----------
-  function firstSlot(p){
-    for(const d of DAYS){const s=(p.slots[d.getDay()]||[])[0];if(s) return {d,t:s[0]}}
-  }
-  function nextLabel(p){
-    const s=firstSlot(p);
-    return s?`<span class="avail">Próximo espacio: ${s.d.toLocaleDateString('es',{weekday:'short',day:'numeric'})}, ${s.t}</span>`:'';
-  }
-  (()=>{
-    const all=PEERS.map(firstSlot).filter(Boolean).sort((a,b)=>a.d-b.d||parseInt(a.t)-parseInt(b.t));
-    if(all[0]) $('#red-next').textContent=`Próximo espacio: ${all[0].d.toLocaleDateString('es',{weekday:'long',day:'numeric'})}, ${all[0].t}`;
-  })();
-  $('#f-join').addEventListener('submit',e=>{
-    e.preventDefault();
-    if(!e.target.checkValidity()){e.target.reportValidity();return}
-    track('quierePar');e.target.reset();$('#j-ok').hidden=false;
-  });
-
-  // ---------- Conoce a quienes te acompañan ----------
-  const PROS=[
-    {nombre:'Carmen Rivas',rol:'Psicóloga supervisora',color:'#58595B',hace:'Supervisa a los pares y recibe las derivaciones.',temas:['Ansiedad','Estrés académico']},
-    {nombre:'Ernesto Molina',rol:'Psicólogo · Clínica UCA',color:'#231F20',hace:'Atiende a estudiantes que necesitan acompañamiento profesional.',temas:['Consejería','Intervención en crisis']},
+    {id:'diego',n:'Diego',anio:'3.º',carrera:'Ingeniería Industrial',fac:'FIA',color:'#6C8CBB',bio:'Sé lo que es estudiar con presión en casa.',temas:['Presión en casa','Carga académica'],claves:['Presión en casa','Parciales y carga académica'],slots:{2:[['17:30','v'],['18:00','v']],4:[['18:00','v'],['19:00','v']]}},
+    {id:'luis',n:'Luis',anio:'4.º',carrera:'Comunicación Social',fac:'FCSH',color:'#3D5BA9',bio:'En primer año me sentí muy solo.',temas:['Sentirse solo','Adaptación a la U'],claves:['Sentirme solo/a','Una relación','Presión en casa'],slots:{1:[['18:00','v']],3:[['18:00','vp'],['18:30','v']],5:[['17:00','v']]}},
+    {id:'daniel',n:'Daniel',anio:'4.º',carrera:'Economía',fac:'FCEE',color:'#00457C',bio:'En primer año pensé en dejar la carrera.',temas:['Parciales','Pensar en dejar la carrera'],claves:['Parciales y carga académica','Pensar en dejar la carrera'],slots:{1:[['12:30','vp']],2:[['19:00','v']],4:[['19:30','v']]}},
+    {id:'marcela',n:'Marcela',anio:'3.º',carrera:'Arquitectura',fac:'FIA',color:'#1F3A66',bio:'Los exámenes me quitaban el sueño.',temas:['Ansiedad en exámenes','Dormir mal'],claves:['Parciales y carga académica','No sé ponerlo en palabras'],slots:{2:[['13:00','vp']],3:[['13:00','vp']],5:[['12:00','vp']]}},
+    {id:'sofia',n:'Sofía',anio:'4.º',carrera:'Psicología',fac:'FCSH',color:'#2D3A8C',bio:'Aquí no hay respuestas correctas.',temas:['Adaptación a la U','Sentirse solo'],claves:['No sé ponerlo en palabras','Sentirme solo/a'],slots:{1:[['12:00','vp']],3:[['12:00','vp']],5:[['10:00','p']]}},
+    {id:'fernanda',n:'Fernanda',anio:'5.º',carrera:'Administración de Empresas',fac:'FCEE',color:'#4A5A7A',bio:'Trabajo y estudio: te entiendo.',temas:['Trabajar y estudiar','Dinero'],claves:['Dinero','Pensar en dejar la carrera'],slots:{1:[['7:00','p']],2:[['12:00','p']],4:[['12:00','p']]}},
   ];
   const FACN={FIA:'Ingeniería y Arquitectura',FCSH:'Ciencias Sociales y Humanidades',FCEE:'Ciencias Económicas y Empresariales'};
-  let teamF='todos';
-  function renderTeam(){
-    const pares=teamF==='pro'?[]:PEERS.map(p=>`<div class="tm">
-        <div class="photo" style="background:${p.color}">${p.nombre[0]}</div>
-        <b>${p.nombre}</b><span class="role">Par de escucha</span>
-        <p class="bio">“${p.bio}”</p>
-        <div class="meta">${p.anio} año · ${p.carrera}<br>${FACN[p.fac]}</div>
-        <div class="tags">${p.temas.map(t=>`<span>${t}</span>`).join('')}</div>
-        ${nextLabel(p)}
-        <button class="book" data-id="${p.id}">Agendar con ${p.nombre}</button></div>`);
-    const pros=teamF==='par'?[]:PROS.map(p=>`<div class="tm pro">
-        <div class="photo" style="background:${p.color}">${p.nombre.split(' ').map(w=>w[0]).join('')}</div>
-        <b>${p.nombre}</b><span class="role">${p.rol}</span>
-        <p class="bio" style="font-style:normal">${p.hace}</p>
-        <div class="meta">Departamento de Psicología y Salud Pública</div>
-        <div class="tags">${p.temas.map(t=>`<span>${t}</span>`).join('')}</div>
-        <button class="book" disabled>Cita en la clínica · por confirmar</button></div>`);
-    $('#team').innerHTML=[...pares,...pros].join('');
-    $('#team').querySelectorAll('.book[data-id]').forEach(b=>b.onclick=()=>bookWith(b.dataset.id));
-  }
-  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
-    teamF=b.dataset.f;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));renderTeam();
-  });
-  function bookWith(id){
-    track('desdePerfil');
-    form.querySelector('[name=modo][value=elegir]').checked=true;
-    $('#otraFac').checked=false;
-    S.peer=id;S.day=null;S.time=null;
-    renderAll();
-    $('#agenda').scrollIntoView({behavior:'smooth'});
-  }
-  renderTeam();
+  const DAYS=[];for(let d=new Date(),n=0;n<10;){d.setDate(d.getDate()+1);if(d.getDay()>0&&d.getDay()<6){DAYS.push(new Date(d));n++}}
+  const dshort=d=>d.toLocaleDateString('es',{weekday:'short',day:'numeric'});
+  const dlong=d=>d.toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'});
+  function nextSlot(p){for(const d of DAYS){const s=(p.slots[d.getDay()]||[])[0];if(s)return `${dshort(d)}, ${s[0]}`}return ''}
 
-  // ---------- Asistente (simulado: reglas fijas, no un modelo de IA real) ----------
-  const RISK=/suicid|matarme|me quiero morir|quiero morir|no quiero vivir|no seguir viviendo|hacerme da[ñn]o|quitarme la vida|cortarme|desaparecer para siempre/i;
-  const th=$('#thread'), compose=$('#compose');
-  const wait=ms=>new Promise(r=>setTimeout(r,ms));
-  let flow=0, AS={};
+  function peerCard(p,badge){
+    return `<div class="pc${S.peer===p.id?' sel':''}">${badge||''}
+      <div class="top"><div class="av" style="background:${p.color}">${p.n[0]}</div><div><b>${p.n}</b><small>${p.anio} año · ${p.carrera}</small></div></div>
+      <p class="bio">“${p.bio}”</p>
+      <div class="tags">${p.temas.map(t=>`<span>${t}</span>`).join('')}</div>
+      <p class="avail">Próximo espacio: ${nextSlot(p)}</p>
+      <button class="btn sm block" data-peer="${p.id}" aria-pressed="${S.peer===p.id}">${S.peer===p.id?'✓ Elegido':'Hablar con '+p.n}</button></div>`}
 
-  function bubble(html,cls){const d=document.createElement('div');d.className=cls;d.innerHTML=html;th.appendChild(d);d.scrollIntoView({block:'end',behavior:'smooth'});return d}
-  async function ai(html){const t=bubble('escribiendo…','typing');await wait(600);t.remove();return bubble(html,'b-ai')}
-  const me=t=>bubble(esc(t),'b-me');
-  function quick(opts,multi){
-    return new Promise(res=>{
-      const box=document.createElement('div');box.className='quick';
-      const sel=new Set();let done;
-      opts.forEach(o=>{const b=document.createElement('button');b.type='button';b.textContent=o;
-        b.onclick=()=>{
-          if(multi){b.classList.toggle('on');sel.has(o)?sel.delete(o):sel.add(o);done.disabled=!sel.size}
-          else{box.remove();me(o);res(o)}
-        };box.appendChild(b)});
-      if(multi){done=document.createElement('button');done.type='button';done.className='done';done.textContent='Listo →';done.disabled=true;
-        done.onclick=()=>{box.remove();const a=[...sel];me(a.join(' · '));res(a)};box.appendChild(done)}
-      th.appendChild(box);box.scrollIntoView({block:'end',behavior:'smooth'});
-    });
-  }
-  const franja=t=>{const h=+t.split(':')[0];return h<12?'Mañana':h<14?'Almuerzo':'Tarde y noche'};
-
-  const panel=$('#v-asistente'), fab=$('#fab');
-  function setOpen(o){panel.hidden=!o;fab.classList.toggle('open',o);fab.setAttribute('aria-expanded',o);fab.setAttribute('aria-label',o?'Cerrar el chat':'Abrir el chat de UCA Contigo');fab.querySelector('.fab-txt').textContent=o?'Cerrar':'¿Hablamos?'}
-  function closeAssistant(){setOpen(false)}
-  function toggleAssistant(){panel.hidden?openAssistant('globo'):closeAssistant()}
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden) closeAssistant()});
-
-  // Si hay una conversación en curso, se retoma; si no, empieza una nueva
-  async function openAssistant(origen){
-    setOpen(true);
-    if(origen==='globo') track('globo');
-    if(th.childElementCount) return;
-    track('asistente');
-    const my=++flow;
-    AS={temas:[],texto:''};th.innerHTML='';compose.hidden=false;
-    await ai('Hola. Soy el asistente de <b>UCA Contigo</b>. No soy una persona ni doy consejos de salud: te ayudo a encontrar a un estudiante que te escuche.');
-    await ai('<b>No necesitas darme tu nombre.</b> Son tres preguntas cortas. Toca una opción o escribe con tus palabras.');
-    if(my!==flow) return;
-    await ai('<b>1 de 3 ·</b> ¿Qué es lo que más te está pesando? Puedes elegir varias.');
-    AS.temas=await quick(['Parciales y carga académica','Pensar en dejar la carrera','Familia','Dinero','Una relación','Sentirme solo/a','No sé ponerlo en palabras'],true);
-    if(my!==flow) return;
-    await ai(AS.temas.includes('Pensar en dejar la carrera')
-      ?'Gracias por contármelo. En primer año, pensar en dejar la carrera es más común de lo que parece, y hablarlo ayuda a ver opciones antes de decidir.'
-      :AS.temas.includes('No sé ponerlo en palabras')?'Está bien no tenerlo claro todavía. Para eso sirve conversar.'
-      :'Entiendo. Es mucho para cargarlo solo/a.');
-    await ai('<b>2 de 3 ·</b> ¿Cuánto te está afectando en tu día a día?');
-    AS.nivel=await quick(['Un poco','Bastante: me cuesta dormir o concentrarme','Mucho: siento que no puedo']);
-    if(my!==flow) return;
-    if(AS.nivel.startsWith('Mucho')){
-      await ai('Gracias por decírmelo. Te hago una pregunta directa, porque es importante: <b>¿en estos días has pensado en hacerte daño o en no seguir viviendo?</b>');
-      const r=await quick(['Sí','No','Prefiero no responder']);
-      if(my!==flow) return;
-      if(r==='Sí') return riskFlow();
-      if(r==='Prefiero no responder') await ai('Está bien. Si en algún momento sientes que estás en peligro, llama a la <b>línea 131</b>. Tienes el botón arriba en esta pantalla.');
-    }
-    await ai('<b>3 de 3 ·</b> ¿Qué te ayudaría más ahora?');
-    AS.ayuda=await quick(['Desahogarme','Ordenar mis ideas','Saber si necesito un profesional','No sé todavía']);
-    if(my!==flow) return;
-    track('preguntas',AS.temas.join(', ')+' · '+AS.nivel.split(':')[0]);
-    await ai('Listo. Así funciona: hablas 20 a 30 minutos con un estudiante de años superiores, <b>formado en escucha y supervisado por psicólogos</b>. La conversación es con una persona: yo no participo.');
-    await ai('Para buscarte a alguien de <b>otra facultad</b> y en tu horario necesito tres datos más. No sirven para identificarte.');
-    if(my!==flow) return;
-    compose.hidden=true;
-    logistics(my);
+  // ---------- Estado del recorrido ----------
+  const S={temas:[],nivel:null,seguridad:null,ayuda:null,peer:null,day:null,time:null,modalidad:'v',util:null,escuchado:null,volveria:null,derivar:null,from:null};
+  const OPTS={
+    temas:['Parciales y carga académica','Presión en casa','Dinero','Sentirme solo/a','Pensar en dejar la carrera','Una relación','No sé ponerlo en palabras'],
+    nivel:['Un poco','Bastante: me cuesta dormir o concentrarme','Mucho: siento que no puedo'],
+    seguridad:['Sí','No','Prefiero no responder'],
+    ayuda:['Desahogarme','Ordenar mis ideas','Saber si necesito un profesional','No sé todavía'],
+    modalidad:[['v','Virtual'],['p','Presencial']],
+    util:['1','2','3','4','5'],escuchado:['Sí','En parte','No'],volveria:['Sí','Tal vez','No'],
+    derivar:['Sí, conéctenme','Ahora no']};
+  function renderChips(){
+    $$('[data-q]').forEach(box=>{const k=box.dataset.q,multi=box.hasAttribute('data-multi');
+      box.innerHTML=OPTS[k].map(o=>{const [v,l]=Array.isArray(o)?o:[o,o];const on=multi?S[k].includes(v):S[k]===v;return `<button type="button" class="chip" data-v="${esc(v)}" aria-pressed="${on}">${esc(l)}</button>`}).join('');
+      box.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.v;
+        if(multi){S[k]=S[k].includes(v)?S[k].filter(x=>x!==v):[...S[k],v]}else S[k]=v;
+        onAnswer(k);renderChips()}})}
+  function onAnswer(k){
+    if(['temas','nivel','seguridad','ayuda','demo'].includes(k)&&!S.started){S.started=true;track('inicio')}
+    $('#q-seguridad').hidden=!(S.nivel||'').startsWith('Mucho');
+    if(k==='seguridad'&&S.seguridad==='Sí'){track('riesgo','pregunta directa');show('f-riesgo');return}
+    $('#to-pares').disabled=!(S.temas.length&&S.nivel&&S.ayuda&&(!(S.nivel||'').startsWith('Mucho')||S.seguridad));
+    if(k==='modalidad'){S.time=null;renderHorario()}
+    if(k==='derivar'&&S.derivar==='Sí, conéctenme'&&!S.derivado){S.derivado=true;track('derivacion');$('#der-ok').hidden=false}
   }
 
-  function logistics(my){
-    const c=bubble(`<h4>Para encontrar a tu par</h4>
-      <div class="row2">
-        <div><label class="q">Año</label><select data-k="anio"><option value="">Elige</option><option>1.º</option><option>2.º</option><option>3.º</option><option>4.º</option><option>5.º+</option></select></div>
-        <div><label class="q">Facultad</label><select data-k="fac"><option value="">Elige</option><option value="FIA">Ingeniería y Arquitectura</option><option value="FCSH">Ciencias Sociales y Humanidades</option><option value="FCEE">Ciencias Económicas y Empresariales</option><option value="nd">Otra / prefiero no decir</option></select></div>
-      </div>
-      <label class="q">¿Cuándo te queda mejor?</label>
-      <div class="choices">${['Mañana','Almuerzo','Tarde y noche'].map(f=>`<label><input type="radio" name="franja" value="${f}">${f}</label>`).join('')}</div>
-      <button class="primary" style="margin-top:14px" disabled>Buscar a mi par</button>`,'card-in');
-    const btn=c.querySelector('button'), get=k=>c.querySelector(`[data-k=${k}]`).value, fr=()=>(c.querySelector('[name=franja]:checked')||{}).value;
-    c.addEventListener('change',()=>btn.disabled=!(get('anio')&&get('fac')&&fr()));
-    btn.onclick=async()=>{
-      Object.assign(AS,{anio:get('anio'),fac:get('fac'),franja:fr()});
-      c.querySelectorAll('select,input,button').forEach(x=>x.disabled=true);
-      me(`${AS.anio} año · ${c.querySelector('[data-k=fac]').selectedOptions[0].text} · ${AS.franja}`);
-      AS.cands=rankPeers();AS.idx=0;
-      if(!AS.cands.length){await ai('No encontré a nadie disponible con esos filtros. Puedes <button class="linkbtn" onclick="closeAssistant();show(\'v-landing\');location.hash=\'agenda\'">elegir tú en el calendario</button>.');return}
-      await ai('Buscando a alguien de otra facultad, disponible en tu horario…');
-      if(my!==flow) return;
-      showMatch(my);
-    };
+  function startFlow(from){Object.assign(S,{temas:[],nivel:null,seguridad:null,ayuda:null,peer:S.prePeer||null,day:null,time:null,modalidad:'v',util:null,escuchado:null,volveria:null,derivar:null,started:false,derivado:false,from});
+    S.prePeer=null;$('#anon').checked=true;$('#alias').value='';$('#contacto').value='';$('#consent').checked=false;$('#der-ok').hidden=true;
+    renderChips();onAnswer('-');show('f-preguntas')}
+  function demoFill(){Object.assign(S,{temas:['Presión en casa','Sentirme solo/a'],nivel:'Bastante: me cuesta dormir o concentrarme',ayuda:'Ordenar mis ideas'});$('#fac').value='FIA';renderChips();onAnswer('demo')}
+
+  // ---------- 2b · Elige a tu par: de tu facultad / de otra facultad ----------
+  function score(p){return p.claves.filter(k=>S.temas.includes(k)).length}
+  function toPares(){renderPares();show('f-pares')}
+  function renderPares(){
+    const fac=$('#fac').value, known=fac in FACN;
+    const rank=a=>a.slice().sort((x,y)=>score(y)-score(x));
+    const same=known?rank(PEERS.filter(p=>p.fac===fac))[0]:null;
+    const other=rank(PEERS.filter(p=>!known||p.fac!==fac)).filter(p=>p!==same)[0];
+    const picked=S.peer&&S.peer!==same?.id&&S.peer!==other?.id?peerOf():null;
+    $('#lanes').innerHTML=(picked?`<div class="lane"><small>Tu elección</small>${peerCard(picked)}</div>`:'')+(same?`<div class="lane"><small>Entiende tu carrera</small>${peerCard(same,'<span class="badge same">De tu facultad</span>')}</div>`:'')+
+      `<div class="lane"><small>Más privacidad</small>${peerCard(other,'<span class="badge other">De otra facultad</span>')}</div>`;
+    if(!$('#all-peers').hidden) $('#all-peers').innerHTML=PEERS.filter(p=>p!==same&&p!==other&&p!==picked).map(p=>peerCard(p)).join('');
+    $('#to-horario').disabled=!S.peer;
   }
+  function showAllPeers(){$('#all-peers').hidden=false;$('#more-peers').hidden=true;renderPares()}
+  $('#fac').onchange=renderPares;
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-peer]');if(!b)return;
+    if(b.closest('#peer-list')){S.prePeer=b.dataset.peer;startFlow('perfil');return}
+    S.peer=b.dataset.peer;S.time=null;renderPares()});
+  $('#peer-list').innerHTML=PEERS.map(p=>peerCard(p)).join('');
 
-  function nextSlots(p,fr){
-    const out=[];
-    DAYS.forEach(d=>(p.slots[d.getDay()]||[]).forEach(([t,m])=>{if(!fr||franja(t)===fr)out.push({d,t,m})}));
-    return out;
-  }
-  function rankPeers(){
-    return PEERS
-      .filter(p=>!['FIA','FCSH','FCEE'].includes(AS.fac)||p.fac!==AS.fac)
-      .map(p=>({p,score:p.claves.filter(k=>AS.temas.includes(k)).length*2+(nextSlots(p,AS.franja).length?3:0)}))
-      .sort((a,b)=>b.score-a.score).map(x=>x.p);
-  }
+  // ---------- 2c · Horario ----------
+  const peerOf=()=>PEERS.find(p=>p.id===S.peer);
+  function toHorario(){const p=peerOf();$('#h-sub').textContent=`Con ${p.n} · 20 a 30 minutos, cuando te quede bien.`;S.day=null;S.time=null;renderHorario();show('f-horario')}
+  function slotsOn(d){return (peerOf().slots[d.getDay()]||[]).filter(([,m])=>m.includes(S.modalidad))}
+  function renderHorario(){
+    if(!S.peer)return;
+    $('#days').innerHTML=DAYS.map((d,i)=>`<button type="button" class="day" data-i="${i}" aria-pressed="${S.day===i}" ${slotsOn(d).length?'':'disabled'}><small>${d.toLocaleDateString('es',{weekday:'short'})}</small><b>${d.getDate()}</b></button>`).join('');
+    if(S.day!==null&&!slotsOn(DAYS[S.day]).length)S.day=null;
+    $('#slots').innerHTML=S.day===null?'<div class="empty" style="grid-column:1/-1">Elige un día para ver los horarios.</div>':
+      slotsOn(DAYS[S.day]).map(([t])=>`<button type="button" class="slot" data-t="${t}" aria-pressed="${S.time===t}">${t}<small>20–30 min</small></button>`).join('');
+    check()}
+  $('#days').onclick=e=>{const b=e.target.closest('.day');if(!b||b.disabled)return;S.day=+b.dataset.i;S.time=null;renderHorario()};
+  $('#slots').onclick=e=>{const b=e.target.closest('.slot');if(!b)return;S.time=b.dataset.t;renderHorario()};
+  function check(){$('#confirm').disabled=!(S.time&&$('#contacto').value.trim()&&$('#consent').checked)}
+  $('#contacto').oninput=check;$('#consent').onchange=check;
 
-  async function showMatch(my){
-    const p=AS.cands[AS.idx];
-    let slots=nextSlots(p,AS.franja); const enFranja=slots.length>0;
-    if(!enFranja) slots=nextSlots(p);
-    const comun=p.claves.filter(k=>AS.temas.includes(k));
-    await ai(AS.idx===0?`Te sugiero a <b>${p.nombre}</b>.`:`Otra opción: <b>${p.nombre}</b>.`);
-    if(my!==flow) return;
-    const mods=[...new Set(slots.map(s=>s.m).join('').split(''))];
-    const c=bubble(`
-      <div class="match"><div class="av" style="background:${p.color}">${p.nombre[0]}</div>
-        <div><b>${p.nombre}</b><small>${p.anio} año · ${p.carrera}</small></div></div>
-      <ul class="why">
-        <li>Es de otra facultad que la tuya</li>
-        ${comun.length?`<li>Ha acompañado a otros estudiantes con: ${comun.join(', ').toLowerCase()}</li>`:''}
-        <li>${enFranja?'Tiene espacio en tu horario ('+AS.franja.toLowerCase()+')':'No tiene espacio en tu horario; estos son sus próximos'}</li>
-      </ul>
-      <label class="q">¿Cómo prefieres hablar?</label>
-      <div class="choices" data-k="mod">${[['v','Virtual'],['p','Presencial']].filter(([k])=>mods.includes(k)).map(([k,l],i)=>`<label><input type="radio" name="mod${AS.idx}" value="${k}" ${i===0?'checked':''}>${l}</label>`).join('')}</div>
-      <label class="q">Elige un horario</label>
-      <div class="slots" data-k="slots"></div>
-      <label class="q">¿Dónde te confirmamos? <small style="font-weight:400;color:var(--gris)">Correo o WhatsApp</small></label>
-      <input type="text" data-k="contacto">
-      <label class="q">Alias <small style="font-weight:400;color:var(--gris)">(opcional, no hace falta tu nombre)</small></label>
-      <input type="text" data-k="alias" placeholder="Ej. Luna">
-      <label class="switch" style="margin-top:12px"><input type="checkbox" data-k="consent">
-        <span>Entiendo que es una conversación de apoyo entre pares, no una consulta psicológica, y que si mi vida está en riesgo se buscará atención profesional.</span></label>
-      <button class="primary" data-k="ok" style="margin-top:14px" disabled>Confirmar con ${p.nombre}</button>
-      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;margin-top:6px">
-        <button type="button" class="linkbtn" data-k="otro">Ver otro par</button>
-        <button type="button" class="linkbtn" data-k="manual">Prefiero elegir yo</button>
-      </div>`,'card-in');
-    const q=k=>c.querySelector(`[data-k=${k}]`);
-    let pick=null;
-    const modSel=()=>(c.querySelector(`[name=mod${AS.idx}]:checked`)||{}).value;
-    function drawSlots(){
-      const list=slots.filter(s=>s.m.includes(modSel())).slice(0,6);
-      if(pick&&!list.includes(pick)) pick=null;
-      q('slots').innerHTML=list.map((s,i)=>`<button type="button" class="slot${s===pick?' sel':''}" data-i="${i}">${s.t}<small>${s.d.toLocaleDateString('es',{weekday:'short',day:'numeric'})}</small></button>`).join('');
-      q('slots').querySelectorAll('.slot').forEach(b=>b.onclick=()=>{pick=list[+b.dataset.i];drawSlots();check()});
-    }
-    const check=()=>q('ok').disabled=!(pick&&q('contacto').value.trim()&&q('consent').checked);
-    q('mod').addEventListener('change',()=>{drawSlots();check()});
-    c.addEventListener('input',check);
-    drawSlots();
-    q('otro').onclick=()=>{c.remove();AS.idx=(AS.idx+1)%AS.cands.length;showMatch(flow)};
-    q('manual').onclick=()=>{closeAssistant();show('v-landing');document.getElementById('agenda').scrollIntoView()};
-    q('ok').onclick=()=>{
-      track('viaIA');if(AS.idx===0) track('acepta');
-      const alias=q('alias').value.trim();
-      finishBooking({peer:p,date:pick.d,time:pick.t,mod:modSel()==='v'?'Virtual':'Presencial',name:alias||'Anónimo',
-        contacto:q('contacto').value.trim(),anio:AS.anio,anon:true,via:'asistente',otra:['FIA','FCSH','FCEE'].includes(AS.fac)});
-    };
-  }
+  function confirmar(){
+    const p=peerOf(),fac=$('#fac').value,anon=$('#anon').checked,alias=$('#alias').value.trim();
+    track('solicitud',`${p.n} · ${S.from}`);track(p.fac===fac?'misma':'otra');if(anon)track('anon');
+    $('#cita-sub').textContent=`${p.n} te escribirá a ${$('#contacto').value.trim()} para confirmar${S.modalidad==='v'?' y enviarte el enlace':' y decirte el lugar'}.`;
+    $('#ticket').innerHTML=`<div class="top"><div class="av" style="background:${p.color}">${p.n[0]}</div><div><b style="color:var(--azul-osc);font-size:18px">${p.n}</b><br><span style="color:var(--gris);font-size:14px">${p.anio} año · ${p.carrera}</span></div></div>
+      <div class="seal">✓ Capacitado y supervisado por una psicóloga de la UCA</div>
+      <dl><dt>Cuándo</dt><dd>${dlong(DAYS[S.day])}, ${S.time}</dd><dt>Duración</dt><dd>20 a 30 minutos</dd><dt>Cómo</dt><dd>${S.modalidad==='v'?'Virtual':'Presencial'}</dd><dt>A nombre de</dt><dd>${anon?esc(alias||'Anónimo'):esc(alias||'Tu nombre')}</dd></dl>`;
+    show('f-cita')}
 
-  async function riskFlow(){
-    const my=++flow;
-    track('riesgo');compose.hidden=true;
-    th.querySelectorAll('.quick').forEach(x=>x.remove());
-    await ai('Gracias por confiar en mí y decírmelo. Lo que sientes importa.');
-    if(my!==flow) return;
-    const a=bubble(`<h4>Esto merece atención hoy, no en una cita.</h4>
-      <p style="margin:0">Hay personas preparadas para ayudarte ahora mismo. No estás solo/a.</p>
-      <a class="call" href="tel:131">Llamar a la línea 131 (Minsal)</a>
-      <p style="font-size:14px;margin:0 0 10px">Clínica de Asistencia Psicológica UCA: <span class="todo">contacto por confirmar</span></p>
-      <button type="button" class="sec-btn">Quiero que alguien de la clínica me contacte</button>
-      <div data-k="der" hidden style="margin-top:10px">
-        <label class="q">¿Dónde te contactan? <small style="font-weight:400;color:var(--gris)">Correo o WhatsApp</small></label>
-        <input type="text"><button type="button" class="primary" style="margin-top:10px">Enviar a la clínica</button>
-      </div>`,'alert');
-    a.querySelector('.sec-btn').onclick=e=>{e.target.hidden=true;a.querySelector('[data-k=der]').hidden=false};
-    a.querySelector('[data-k=der] .primary').onclick=async()=>{
-      const v=a.querySelector('[data-k=der] input').value.trim(); if(!v) return;
-      a.querySelector('[data-k=der]').hidden=true;
-      track('derivacion');
-      await ai(`Listo. La clínica te va a contactar a ${esc(v)} <span class="todo">tiempo de respuesta por confirmar</span>. Si mientras tanto sientes que estás en peligro, llama ya al <b>131</b>.`);
-    };
-  }
+  // ---------- 3 → 4 ----------
+  function toSeguimiento(){track('escucha');renderChips();show('f-seguimiento')}
+  function terminar(){if(S.escuchado==='Sí')track('calidad');log(`encuesta · útil ${S.util||'-'} · escuchado ${S.escuchado||'-'} · volvería ${S.volveria||'-'}`);go('v-landing')}
+  function riesgoContacto(){if(!$('#r-contacto').value.trim())return;track('derivacion','desde señal de riesgo');$('#r-ok').hidden=false}
 
-  compose.addEventListener('submit',async e=>{
-    e.preventDefault();
-    const t=$('#free').value.trim(); if(!t) return;
-    $('#free').value='';me(t);AS.texto+=t+' ';
-    if(RISK.test(t)) return riskFlow();
-    await ai('Gracias por contármelo con tus palabras. Solo se lo pasamos a tu par si tú quieres. Cuando estés listo/a, elige una de las opciones.');
-  });
+  // ---------- Asistente: orienta sobre el servicio, detecta riesgo y lleva al recorrido ----------
+  const RISK=/suicid|matarme|me quiero morir|quiero morir|no quiero vivir|no seguir viviendo|hacerme da[ñn]o|quitarme la vida|cortarme/i;
+  const FAQ={
+    '¿Cómo funciona?':'Respondes tres preguntas, eliges a un par (de tu carrera o de otra facultad) y conversas 20 a 30 minutos. Si necesitas más, la psicóloga supervisora te conecta con los profesionales de la UCA.',
+    '¿Es confidencial?':'Sí. No tienes que dar tu nombre y la UCA solo ve datos agregados, nunca lo que conversaste.',
+    '¿Quiénes son los pares?':'Estudiantes de años superiores, capacitados para escuchar y supervisados por una psicóloga de la UCA.',
+    '¿Es una urgencia?':'Si estás en peligro, no esperes una cita: llama al 131 para hablar con alguien ahora o al 132 si es una emergencia médica (Ministerio de Salud).'};
+  const th=$('#thread');
+  function say(html,me){const d=document.createElement('div');d.className=me?'b-me':'b-ai';d.innerHTML=html;th.appendChild(d);d.scrollIntoView({block:'nearest'})}
+  function quick(){const q=document.createElement('div');q.className='quick';q.innerHTML=Object.keys(FAQ).map(k=>`<button type="button">${k}</button>`).join('')+'<button type="button" data-go>Hablar con un par →</button>';th.appendChild(q);
+    q.onclick=e=>{const b=e.target.closest('button');if(!b)return;q.remove();if(b.hasAttribute('data-go')){togglePanel(false);startFlow('asistente');return}
+      say(esc(b.textContent),true);track('asistente',b.textContent);say(FAQ[b.textContent]);quick()}}
+  function togglePanel(open){const p=$('#panel');open=open??p.hidden;p.hidden=!open;$('#fab').setAttribute('aria-expanded',open);
+    if(open&&!th.children.length){say('Hola. Soy el asistente de UCA Contigo: te explico cómo funciona el servicio. No soy una persona, no escucho tu caso y no doy diagnósticos.');quick()}}
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#panel').hidden)togglePanel(false)});
+  $('#compose').onsubmit=e=>{e.preventDefault();const t=$('#free').value.trim();if(!t)return;$('#free').value='';say(esc(t),true);$$('#thread .quick').forEach(q=>q.remove());
+    if(RISK.test(t)){track('riesgo','texto libre en el asistente');say('Gracias por decírmelo. Esto merece atención hoy: llama al <b>131</b> para hablar con alguien ahora, o al <b>132</b> si es una emergencia médica.');togglePanel(false);show('f-riesgo');return}
+    track('asistente','texto libre');say('Puedo orientarte sobre cómo funciona el servicio, pero no responder sobre tu caso. Para conversar, lo mejor es hablar con un par.');quick()};
 
-  document.getElementById('f-enc').addEventListener('submit',e=>{
-    e.preventDefault();
-    const d=new FormData(e.target);
-    log(`encuesta · útil ${d.get('valor')} · escuchado ${d.get('escuchado')} · volvería ${d.get('volveria')}`);
-    e.target.reset();show('v-home');
-  });
+  // ---------- Quiero ser par ----------
+  $('#f-join').onsubmit=e=>{e.preventDefault();if(!e.target.checkValidity()){e.target.reportValidity();return}track('quierePar');e.target.reset();$('#j-ok').hidden=false};
 
-  renderAll();
+  setProg(0);renderChips();
 </script>
 </body>
 </html>
