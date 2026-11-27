@@ -143,7 +143,7 @@
   details p{margin:10px 0 0;color:var(--gris)}
 
   .foot{background:var(--azul);color:#DCE4F1;font-size:14px}
-  .foot .in{max-width:1040px;margin:auto;padding:36px 16px;display:grid;gap:14px}
+  .foot .in{max-width:1040px;margin:auto;padding:36px 16px 110px;display:grid;gap:14px}
   .foot .tag{font-family:"Times New Roman",Times,serif;font-size:26px;color:#fff}
   .foot details{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
   .foot summary{color:#fff}
@@ -164,7 +164,20 @@
   .switch small{display:block;color:var(--gris)}
   label.l{display:block;font-weight:700;color:var(--azul-osc);margin:12px 0 6px;font-size:15px}
   input[type=text],select,textarea{width:100%;padding:10px 12px;border:1px solid #c9cfda;border-radius:4px;font:inherit;background:#fff}
-  .actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+  .actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap;position:sticky;bottom:0;z-index:5;background:var(--fondo);padding:12px 0;border-top:1px solid var(--linea)}
+  .go-cta{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:54;display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--linea);border-radius:999px;padding:8px 8px 8px 22px;box-shadow:0 10px 30px rgba(0,43,85,.25);white-space:nowrap}
+  .go-cta span{font-family:"Times New Roman",Times,serif;font-size:19px;color:var(--azul-osc)}
+  .go-cta .btn{border-radius:999px;padding:11px 22px;font-size:16px}
+  .btn.out{background:#fff;color:var(--azul);border:1.5px solid var(--azul)}
+  .btn.out[aria-pressed="true"]{background:var(--azul);color:#fff}
+  .hook{font-size:clamp(18px,2.2vw,23px);color:#fff;margin:0 0 10px;max-width:34ch}
+  .normal{background:var(--azul-tenue)}
+  .normal .in{max-width:1040px;margin:auto;padding:44px 16px;display:grid;grid-template-columns:auto 1fr 1fr;gap:28px;align-items:center}
+  .normal h2{font-size:clamp(24px,3vw,32px);font-weight:400;color:var(--azul)}
+  .stat b{display:block;font-size:clamp(30px,4vw,44px);color:var(--azul);line-height:1.1}
+  .stat span{color:var(--gris)}
+  .normal .close{grid-column:1/-1;margin:0;font-size:17px;color:var(--azul-osc)}
+  .normal small{grid-column:1/-1;color:var(--gris);font-size:12px;margin-top:-16px}
   .demo-fill{font-size:13px}
   .lanes{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:10px}
   .lane > small{display:block;font-weight:700;color:var(--gris);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
@@ -210,7 +223,7 @@
   .compose button{background:var(--azul);color:#fff;border:0;border-radius:4px;padding:0 14px;font-weight:700}
 
   /* ---------- Etiqueta de prototipo, modo y panel de métricas ---------- */
-  .proto-tag{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:50;background:#111;color:#fff;font-size:11px;padding:5px 10px;border-radius:4px;opacity:.8;white-space:nowrap;pointer-events:none}
+  .proto-tag{background:#111;color:#ddd;font-size:11px;text-align:center;padding:3px 10px}
   .mode{position:fixed;right:12px;bottom:12px;z-index:56;background:#fff;color:var(--azul);border:1.5px solid var(--azul);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700}
   body.review .mode{background:var(--azul);color:#fff}
   .fac{position:fixed;right:12px;bottom:56px;z-index:50;width:min(330px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:#fff;border:1px solid var(--linea);border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:14px;font-size:13px}
@@ -225,13 +238,16 @@
   @media (max-width:820px){
     nav.menu,.arrow{display:none}
     .slides{aspect-ratio:4/5}
-    .hero .in,.steps,.safe,.lanes{grid-template-columns:1fr}
+    .hero .in,.steps,.safe,.lanes,.normal .in{grid-template-columns:1fr}
+    .go-cta span{display:none}
     .peek{display:none}
   }
   @media (max-width:600px){
     .panel{left:0;right:0;top:0;bottom:0;width:auto;max-height:none;border-radius:0}
     .fab span:last-child{display:none}.fab{padding:7px}
-    .proto-tag{display:none}
+    .go-cta{left:84px;right:16px;transform:none;justify-content:center;padding:6px}
+    .actions{padding-left:70px}
+    .mode{display:none}
   }
 </style>
 </head>
@@ -284,9 +300,10 @@
     <div>
       <span class="kicker">UCA Contigo · Escucha entre pares</span>
       <h1>¿Algo te pesa?</h1>
-      <p class="lead">Habla con un estudiante de la UCA, capacitado para escuchar y supervisado por una psicóloga. Es una conversación y un puente: no es terapia y no te compromete a nada.</p>
+      <p class="hook">No tienes que ir al psicólogo para empezar. Solo tienes que dar un paso.</p>
+      <p class="lead">Habla con un estudiante de la UCA que vivió algo parecido, capacitado para escuchar y supervisado por una psicóloga. No es terapia y no te compromete a nada: es una conversación y un puente.</p>
       <ul class="guar"><li>Gratis</li><li>Sin dar tu nombre</li><li>20 a 30 min</li><li>No es terapia</li></ul>
-      <button class="btn light" onclick="startFlow('portada')">Hablar con un par</button>
+      <button class="btn light" id="hero-cta" onclick="startFlow('portada')">Hablar con un par</button>
       <p class="says"><q>No es para tanto</q><q>No sé qué me pasa</q><q>Entre clases no me queda tiempo</q><br>Si alguna te suena, ya es motivo para conversar.</p>
     </div>
     <div class="peek" aria-hidden="true">
@@ -296,6 +313,15 @@
       <div class="seal">✓ Capacitado y supervisado por una psicóloga de la UCA</div>
       <p style="margin:12px 0 0;font-weight:700;color:var(--azul-osc)">Hoy · 6:00 p. m. · 20 a 30 min · virtual</p>
     </div>
+  </div></div>
+
+  <!-- No eres el único -->
+  <div class="normal"><div class="in">
+    <h2>No eres el único</h2>
+    <div class="stat"><b>Más de la mitad</b><span>de quienes empiezan en la UCA se ha sentido nervioso o abrumado.</span></div>
+    <div class="stat"><b>4 de cada 10</b><span>han pensado en dejar la carrera. Casi nadie lo dice.</span></div>
+    <p class="close">Por eso existe UCA Contigo: para que pedir ayuda sea tan fácil como hablar con un compañero.</p>
+    <small>Estudio DPA, UCA (2025), 659 estudiantes de primer año.</small>
   </div></div>
 
   <!-- 2. Cómo funciona -->
@@ -354,6 +380,8 @@
     </details>
   </div></footer>
 </section>
+
+<div class="go-cta" id="go-cta" hidden><span>Lo que te pesa, háblalo conmigo.</span><button class="btn" onclick="startFlow('barra fija')">Hablar con un par →</button></div>
 
 <!-- ============ PASOS 2 A 4 · RECORRIDO ============ -->
 <section class="view" id="v-flow">
@@ -494,7 +522,11 @@
   // ---------- Navegación y progreso (mismos 4 pasos que las diapositivas) ----------
   const STEPS=['Necesita ayuda','Solicita escucha','Conversa con un par','Derivación segura'];
   function setProg(n){$$('.prog').forEach(ol=>{ol.innerHTML=STEPS.map((s,i)=>`<li class="${i===n?'on':i<n?'done':''}"${i===n?' aria-current="step"':''}><b>${i+1}</b>${s}</li>`).join('')})}
-  function go(id){$$('.view').forEach(v=>v.classList.toggle('on',v.id===id));scrollTo(0,0);if(id==='v-landing')setProg(0);if(id==='v-home')setSlide(0)}
+  function go(id){$$('.view').forEach(v=>v.classList.toggle('on',v.id===id));scrollTo(0,0);if(id==='v-landing'){heroVisible=true;setProg(0)}if(id==='v-home')setSlide(0);syncCta()}
+  // El botón de agendar acompaña toda la landing: aparece apenas el de la portada sale de la pantalla
+  let heroVisible=true;
+  function syncCta(){$('#go-cta').hidden=!($('#v-landing').classList.contains('on')&&!heroVisible)}
+  new IntersectionObserver(([e])=>{heroVisible=e.isIntersecting;syncCta()}).observe(document.getElementById('hero-cta'));
   const FLOWSTEP={'f-preguntas':1,'f-pares':1,'f-horario':1,'f-cita':2,'f-seguimiento':3,'f-riesgo':3};
   function show(id){go('v-flow');$$('#v-flow .flow').forEach(f=>f.hidden=f.id!==id);setProg(FLOWSTEP[id]);scrollTo(0,0)}
 
@@ -530,7 +562,7 @@
       <p class="bio">“${p.bio}”</p>
       <div class="tags">${p.temas.map(t=>`<span>${t}</span>`).join('')}</div>
       <p class="avail">Próximo espacio: ${nextSlot(p)}</p>
-      <button class="btn sm block" data-peer="${p.id}" aria-pressed="${S.peer===p.id}">${S.peer===p.id?'✓ Elegido':'Hablar con '+p.n}</button></div>`}
+      <button class="btn sm block out" data-peer="${p.id}" aria-pressed="${S.peer===p.id}">${S.peer===p.id?'✓ Elegido':'Hablar con '+p.n}</button></div>`}
 
   // ---------- Estado del recorrido ----------
   const S={temas:[],nivel:null,seguridad:null,ayuda:null,peer:null,day:null,time:null,modalidad:'v',util:null,escuchado:null,volveria:null,derivar:null,from:null};

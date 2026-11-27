@@ -11,6 +11,7 @@ Prototipo de *UCA Contigo*, el espacio de escucha entre pares, y de su experimen
   2. **Solicita escucha:** tres preguntas (sin nombre si no quiere) → dos pares sugeridos, uno de su facultad y uno de otra → horario de 20 a 30 min.
   3. **Conversa con un par:** confirmación con el par, supervisado por una psicóloga de la UCA.
   4. **Derivación segura:** encuesta de calidad, conexión con los profesionales de la UCA con consentimiento y líneas 131 y 132 del Ministerio de Salud.
+  - **Botón de agendar siempre a mano:** en la landing aparece una barra fija ("Lo que te pesa, háblalo conmigo. · Hablar con un par") cuando el botón de la portada sale de la pantalla; en el recorrido, el siguiente paso queda fijo abajo.
   - El globito abre un **asistente que solo orienta** sobre cómo funciona el servicio y detecta frases de riesgo.
   - **Modo demo** (por defecto) y **modo revisión** (botón abajo a la derecha): el modo revisión muestra las métricas del piloto (solicitudes, escuchas completadas, calidad, derivaciones) y los datos pendientes de confirmar.
   - "Usar respuestas de ejemplo" llena el paso 2 para hacer la demo en vivo sin escribir.
